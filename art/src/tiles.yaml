@@ -275,22 +275,22 @@ sprites:
       ....ssssssss....
   decor_bamboo:
     grid: |
-      .KmnK...........
-      .KmnK.......KK..
-      .KmnK......KmnK.
-      .KmnK..KK..KmnK.
+      ....ab....ba....
+      ...abbc..cbba...
+      ..abKKcKKcKKba..
+      ..KK..KmnK..KKab
+      ......KmnK..cbba
+      .ab...KmnK.cKKbK
+      abbc..KooK.KmnK.
+      bcKK..KmnK.KmnK.
+      KKmnK.KmnK.KooK.
       .KmnK.KmnK.KmnK.
-      .KooK.KmnK.KmnK.
-      .KmnK.KmnK.KooK.
+      .KooK.KooK.KmnK.
       .KmnK.KmnK.KmnK.
-      .KmnK.KooK.KmnK.
-      .KmnK.KmnK.KmnK.
-      .KmnK.KmnK.KmnK.
-      .KooK.KmnK.KmnK.
-      .KmnK.KmnK.KooK.
-      .KmnK.KmnK.KmnK.
-      .KmnK.KooK.KmnK.
-      .sssssssssssss..
+      .KmnKnKmnKnKmnK.
+      nKKKKnKKKKnKKKKn
+      .ssssssssssssss.
+      ................
   decor_grass_0:
     grid: |
       ................

@@ -134,83 +134,83 @@ sprites:
       cccccccccccccccc
   inner_sanctum.wall_0:
     grid: |
-      InnnnnnnInnnnnnn
-      nlllllllnlllllll
-      nlmmmmmmnlmmmmmm
-      nlmmmmmmnlmmmmmm
-      nlmmJmmmnlmmmmmm
-      nlmmmmmmnlmmmmmm
-      nlmmmmmmnlmmmmmm
-      nlmmmmmmnlmmmmmm
-      InnnnnnnInnnnnnn
-      nlllllllnlllllll
-      nlmmmmmmnlmmmmmm
-      nlmmmmmmnlmmmmmm
-      nlmmmmmmnlmmJmmm
-      nlmmmmmmnlmmmmmm
-      nlmmmmmmnlmmmmmm
-      nlmmmmmmnlmmmmmm
+      IJllllllIJllllll
+      JUUUUUUUJUUUUUUU
+      lUnnnnnnlUnnnnnn
+      lUnmmmmmlUnmmmmm
+      lUnmmlmmlUnmmmmm
+      lUnmlJlmlUnmmmmm
+      lUnmmlmmlUnmmmmm
+      lUnmmmmmlUnmmmmm
+      IJllllllIJllllll
+      JUUUUUUUJUUUUUUU
+      lUnnnnnnlUnnnnnn
+      lUnmmmmmlUnmmmmm
+      lUnmmmmmlUnmmlmm
+      lUnmmmmmlUnmlJlm
+      lUnmmmmmlUnmmlmm
+      lUnmmmmmlUnmmmmm
   inner_sanctum.wall_1:
     grid: |
       KKKKKKKKKKKKKKKK
       IHHHIHHHIHHHIHHH
-      nlmmmmmmnlmmmmmm
-      nlmmmmmmnlmmmmmm
-      nlmmJmmmnlmmmmmm
-      nlmmmmmmnlmmmmmm
-      nlmmmmmmnlmmmmmm
-      nlmmmmmmnlmmmmmm
-      InnnnnnnInnnnnnn
-      nlllllllnlllllll
-      nlmmmmmmnlmmmmmm
-      nlmmmmmmnlmmmmmm
-      nlmmmmmmnlmmJmmm
-      nlmmmmmmnlmmmmmm
-      nlmmmmmmnlmmmmmm
-      nlmmmmmmnlmmmmmm
+      lUnnnnnnlUnnnnnn
+      lUnmmmmmlUnmmmmm
+      lUnmmlmmlUnmmmmm
+      lUnmlJlmlUnmmmmm
+      lUnmmlmmlUnmmmmm
+      lUnmmmmmlUnmmmmm
+      IJllllllIJllllll
+      JUUUUUUUJUUUUUUU
+      lUnnnnnnlUnnnnnn
+      lUnmmmmmlUnmmmmm
+      lUnmmmmmlUnmmlmm
+      lUnmmmmmlUnmlJlm
+      lUnmmmmmlUnmmlmm
+      lUnmmmmmlUnmmmmm
   inner_sanctum.wall_2:
     grid: |
-      InnnnnnnInnnnnnK
-      nlllllllnlllllnK
-      nlmmmmmmnlmmmmnK
-      nlmmmmmmnlmmmmnK
-      nlmmJmmmnlmmmmnK
-      nlmmmmmmnlmmmmnK
-      nlmmmmmmnlmmmmnK
-      nlmmmmmmnlmmmmnK
-      InnnnnnnInnnnnnK
-      nlllllllnlllllnK
-      nlmmmmmmnlmmmmnK
-      nlmmmmmmnlmmmmnK
-      nlmmmmmmnlmmJmnK
-      nlmmmmmmnlmmmmnK
-      nlmmmmmmnlmmmmnK
-      nlmmmmmmnlmmmmnK
+      IJllllllIJllllnK
+      JUUUUUUUJUUUUUnK
+      lUnnnnnnlUnnnnnK
+      lUnmmmmmlUnmmmnK
+      lUnmmlmmlUnmmmnK
+      lUnmlJlmlUnmmmnK
+      lUnmmlmmlUnmmmnK
+      lUnmmmmmlUnmmmnK
+      IJllllllIJllllnK
+      JUUUUUUUJUUUUUnK
+      lUnnnnnnlUnnnnnK
+      lUnmmmmmlUnmmmnK
+      lUnmmmmmlUnmmlnK
+      lUnmmmmmlUnmlJnK
+      lUnmmmmmlUnmmlnK
+      lUnmmmmmlUnmmmnK
   inner_sanctum.wall_3:
     grid: |
       KKKKKKKKKKKKKKnK
       IHHHIHHHIHHHIHnK
-      nlmmmmmmnlmmmmnK
-      nlmmmmmmnlmmmmnK
-      nlmmJmmmnlmmmmnK
-      nlmmmmmmnlmmmmnK
-      nlmmmmmmnlmmmmnK
-      nlmmmmmmnlmmmmnK
-      InnnnnnnInnnnnnK
-      nlllllllnlllllnK
-      nlmmmmmmnlmmmmnK
-      nlmmmmmmnlmmmmnK
-      nlmmmmmmnlmmJmnK
-      nlmmmmmmnlmmmmnK
-      nlmmmmmmnlmmmmnK
-      nlmmmmmmnlmmmmnK
+      lUnnnnnnlUnnnnnK
+      lUnmmmmmlUnmmmnK
+      lUnmmlmmlUnmmmnK
+      lUnmlJlmlUnmmmnK
+      lUnmmlmmlUnmmmnK
+      lUnmmmmmlUnmmmnK
+      IJllllllIJllllnK
+      JUUUUUUUJUUUUUnK
+      lUnnnnnnlUnnnnnK
+      lUnmmmmmlUnmmmnK
+      lUnmmmmmlUnmmlnK
+      lUnmmmmmlUnmlJnK
+      lUnmmmmmlUnmmlnK
+      lUnmmmmmlUnmmmnK
   inner_sanctum.wall_4:
     grid: |
-      InnnnnnnInnnnnnn
-      nlllllllnlllllll
-      nlmmmmmmnlmmmmmm
-      nlmmmmmmnlmmmmmm
-      nlmmJmmmnlmmmmmm
+      IJllllllIJllllll
+      JUUUUUUUJUUUUUUU
+      lUnnnnnnlUnnnnnn
+      lUnmmmmmlUnmmmmm
+      lUnmmmmmlUnmmmmm
       KKKKKKKKKKKKKKKK
       HHHIHHHIHHHIHHHI
       RTmmmmmmmmmmmmmm
@@ -226,9 +226,9 @@ sprites:
     grid: |
       KKKKKKKKKKKKKKKK
       IHHHIHHHIHHHIHHH
-      nlmmmmmmnlmmmmmm
-      nlmmmmmmnlmmmmmm
-      nlmmJmmmnlmmmmmm
+      lUnnnnnnlUnnnnnn
+      lUnmmmmmlUnmmmmm
+      lUnmmmmmlUnmmmmm
       KKKKKKKKKKKKKKKK
       HHHIHHHIHHHIHHHI
       RTmmmmmmmmmmmmmm
@@ -242,11 +242,11 @@ sprites:
       KKKKKKKKKKKKKKKK
   inner_sanctum.wall_6:
     grid: |
-      InnnnnnnInnnnnnK
-      nlllllllnlllllnK
-      nlmmmmmmnlmmmmnK
-      nlmmmmmmnlmmmmnK
-      nlmmJmmmnlmmmmnK
+      IJllllllIJllllnK
+      JUUUUUUUJUUUUUnK
+      lUnnnnnnlUnnnnnK
+      lUnmmmmmlUnmmmnK
+      lUnmmmmmlUnmmmnK
       KKKKKKKKKKKKKKnK
       HHHIHHHIHHHIHHnK
       RTmmmmmmmmmmmmnK
@@ -262,9 +262,9 @@ sprites:
     grid: |
       KKKKKKKKKKKKKKnK
       IHHHIHHHIHHHIHnK
-      nlmmmmmmnlmmmmnK
-      nlmmmmmmnlmmmmnK
-      nlmmJmmmnlmmmmnK
+      lUnnnnnnlUnnnnnK
+      lUnmmmmmlUnmmmnK
+      lUnmmmmmlUnmmmnK
       KKKKKKKKKKKKKKnK
       HHHIHHHIHHHIHHnK
       RTmmmmmmmmmmmmnK
@@ -278,83 +278,83 @@ sprites:
       KKKKKKKKKKKKKKnK
   inner_sanctum.wall_8:
     grid: |
-      KnnnnnnnInnnnnnn
-      Klllllllnlllllll
-      Klmmmmmmnlmmmmmm
-      Klmmmmmmnlmmmmmm
-      KlmmJmmmnlmmmmmm
-      Klmmmmmmnlmmmmmm
-      Klmmmmmmnlmmmmmm
-      Klmmmmmmnlmmmmmm
-      KnnnnnnnInnnnnnn
-      Klllllllnlllllll
-      Klmmmmmmnlmmmmmm
-      Klmmmmmmnlmmmmmm
-      KlmmmmmmnlmmJmmm
-      Klmmmmmmnlmmmmmm
-      Klmmmmmmnlmmmmmm
-      Klmmmmmmnlmmmmmm
+      KJllllllIJllllll
+      KUUUUUUUJUUUUUUU
+      KUnnnnnnlUnnnnnn
+      KUnmmmmmlUnmmmmm
+      KUnmmlmmlUnmmmmm
+      KUnmlJlmlUnmmmmm
+      KUnmmlmmlUnmmmmm
+      KUnmmmmmlUnmmmmm
+      KJllllllIJllllll
+      KUUUUUUUJUUUUUUU
+      KUnnnnnnlUnnnnnn
+      KUnmmmmmlUnmmmmm
+      KUnmmmmmlUnmmlmm
+      KUnmmmmmlUnmlJlm
+      KUnmmmmmlUnmmlmm
+      KUnmmmmmlUnmmmmm
   inner_sanctum.wall_9:
     grid: |
       KKKKKKKKKKKKKKKK
       KHHHIHHHIHHHIHHH
-      Klmmmmmmnlmmmmmm
-      Klmmmmmmnlmmmmmm
-      KlmmJmmmnlmmmmmm
-      Klmmmmmmnlmmmmmm
-      Klmmmmmmnlmmmmmm
-      Klmmmmmmnlmmmmmm
-      KnnnnnnnInnnnnnn
-      Klllllllnlllllll
-      Klmmmmmmnlmmmmmm
-      Klmmmmmmnlmmmmmm
-      KlmmmmmmnlmmJmmm
-      Klmmmmmmnlmmmmmm
-      Klmmmmmmnlmmmmmm
-      Klmmmmmmnlmmmmmm
+      KUnnnnnnlUnnnnnn
+      KUnmmmmmlUnmmmmm
+      KUnmmlmmlUnmmmmm
+      KUnmlJlmlUnmmmmm
+      KUnmmlmmlUnmmmmm
+      KUnmmmmmlUnmmmmm
+      KJllllllIJllllll
+      KUUUUUUUJUUUUUUU
+      KUnnnnnnlUnnnnnn
+      KUnmmmmmlUnmmmmm
+      KUnmmmmmlUnmmlmm
+      KUnmmmmmlUnmlJlm
+      KUnmmmmmlUnmmlmm
+      KUnmmmmmlUnmmmmm
   inner_sanctum.wall_10:
     grid: |
-      KnnnnnnnInnnnnnK
-      KlllllllnlllllnK
-      KlmmmmmmnlmmmmnK
-      KlmmmmmmnlmmmmnK
-      KlmmJmmmnlmmmmnK
-      KlmmmmmmnlmmmmnK
-      KlmmmmmmnlmmmmnK
-      KlmmmmmmnlmmmmnK
-      KnnnnnnnInnnnnnK
-      KlllllllnlllllnK
-      KlmmmmmmnlmmmmnK
-      KlmmmmmmnlmmmmnK
-      KlmmmmmmnlmmJmnK
-      KlmmmmmmnlmmmmnK
-      KlmmmmmmnlmmmmnK
-      KlmmmmmmnlmmmmnK
+      KJllllllIJllllnK
+      KUUUUUUUJUUUUUnK
+      KUnnnnnnlUnnnnnK
+      KUnmmmmmlUnmmmnK
+      KUnmmlmmlUnmmmnK
+      KUnmlJlmlUnmmmnK
+      KUnmmlmmlUnmmmnK
+      KUnmmmmmlUnmmmnK
+      KJllllllIJllllnK
+      KUUUUUUUJUUUUUnK
+      KUnnnnnnlUnnnnnK
+      KUnmmmmmlUnmmmnK
+      KUnmmmmmlUnmmlnK
+      KUnmmmmmlUnmlJnK
+      KUnmmmmmlUnmmlnK
+      KUnmmmmmlUnmmmnK
   inner_sanctum.wall_11:
     grid: |
       KKKKKKKKKKKKKKnK
       KHHHIHHHIHHHIHnK
-      KlmmmmmmnlmmmmnK
-      KlmmmmmmnlmmmmnK
-      KlmmJmmmnlmmmmnK
-      KlmmmmmmnlmmmmnK
-      KlmmmmmmnlmmmmnK
-      KlmmmmmmnlmmmmnK
-      KnnnnnnnInnnnnnK
-      KlllllllnlllllnK
-      KlmmmmmmnlmmmmnK
-      KlmmmmmmnlmmmmnK
-      KlmmmmmmnlmmJmnK
-      KlmmmmmmnlmmmmnK
-      KlmmmmmmnlmmmmnK
-      KlmmmmmmnlmmmmnK
+      KUnnnnnnlUnnnnnK
+      KUnmmmmmlUnmmmnK
+      KUnmmlmmlUnmmmnK
+      KUnmlJlmlUnmmmnK
+      KUnmmlmmlUnmmmnK
+      KUnmmmmmlUnmmmnK
+      KJllllllIJllllnK
+      KUUUUUUUJUUUUUnK
+      KUnnnnnnlUnnnnnK
+      KUnmmmmmlUnmmmnK
+      KUnmmmmmlUnmmlnK
+      KUnmmmmmlUnmlJnK
+      KUnmmmmmlUnmmlnK
+      KUnmmmmmlUnmmmnK
   inner_sanctum.wall_12:
     grid: |
-      KnnnnnnnInnnnnnn
-      Klllllllnlllllll
-      Klmmmmmmnlmmmmmm
-      Klmmmmmmnlmmmmmm
-      KlmmJmmmnlmmmmmm
+      KJllllllIJllllll
+      KUUUUUUUJUUUUUUU
+      KUnnnnnnlUnnnnnn
+      KUnmmmmmlUnmmmmm
+      KUnmmmmmlUnmmmmm
       KKKKKKKKKKKKKKKK
       KHHIHHHIHHHIHHHI
       KTmmmmmmmmmmmmmm
@@ -370,9 +370,9 @@ sprites:
     grid: |
       KKKKKKKKKKKKKKKK
       KHHHIHHHIHHHIHHH
-      Klmmmmmmnlmmmmmm
-      Klmmmmmmnlmmmmmm
-      KlmmJmmmnlmmmmmm
+      KUnnnnnnlUnnnnnn
+      KUnmmmmmlUnmmmmm
+      KUnmmmmmlUnmmmmm
       KKKKKKKKKKKKKKKK
       KHHIHHHIHHHIHHHI
       KTmmmmmmmmmmmmmm
@@ -386,11 +386,11 @@ sprites:
       KKKKKKKKKKKKKKKK
   inner_sanctum.wall_14:
     grid: |
-      KnnnnnnnInnnnnnK
-      KlllllllnlllllnK
-      KlmmmmmmnlmmmmnK
-      KlmmmmmmnlmmmmnK
-      KlmmJmmmnlmmmmnK
+      KJllllllIJllllnK
+      KUUUUUUUJUUUUUnK
+      KUnnnnnnlUnnnnnK
+      KUnmmmmmlUnmmmnK
+      KUnmmmmmlUnmmmnK
       KKKKKKKKKKKKKKnK
       KHHIHHHIHHHIHHnK
       KTmmmmmmmmmmmmnK
