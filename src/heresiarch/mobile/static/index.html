@@ -1436,15 +1436,18 @@ function screenVictory() {
 // placeholder renderer draws readable colored tiles instead.
 const TILE = 16;
 const DG_WIDE = "(min-aspect-ratio: 5/4) and (min-width: 600px)";
-// Zoom: viewport width in tiles (odd = centered hero). Square view.
+// Zoom: viewport height in tiles (odd = centered hero). The phone view is
+// square (VW = VH = ZOOM); on desk/tube dgMount widens VW to the largest odd
+// tile count the stage holds at the same integer scale.
 const ZOOMS = [11, 15, 19];
-let VW = 15, VH = 15;
+let ZOOM = 15;
 (() => {
   try {
     const z = parseInt(localStorage.getItem("hx_zoom") || "", 10);
-    if (ZOOMS.includes(z)) { VW = VH = z; }
+    if (ZOOMS.includes(z)) ZOOM = z;
   } catch (e) { /* storage blocked: default zoom */ }
 })();
+let VW = ZOOM, VH = ZOOM;
 const STEP_MS = 85;                  // walk tween per tile
 const WALKABLE = new Set([".", ">", "X", "<"]);
 const DG = {
@@ -1577,16 +1580,26 @@ function dgMount() {
   // window allows, so fit the square view to the height as well as the width
   const wide = window.matchMedia(DG_WIDE).matches;
   const stageBox = slot.closest(".play-stage");
-  let cssW;
+  VH = ZOOM;
+  let scale;
   if (stageBox) {
-    // desk/tube: the biggest square the stage holds (less the frame)
+    // desk/tube: the integer scale is set by the biggest square the stage
+    // holds (as before); then the view widens to the largest odd tile count
+    // that fits the stage width at that scale, so the hero stays centred.
+    // The 10px allowance covers the 3px frame on both sides plus a little
+    // of the 2px outer shadow, so the canvas never overflows its cell.
     const r = stageBox.getBoundingClientRect();
-    cssW = Math.max(160, Math.min(r.width, r.height) - 8);
+    const availW = Math.max(160, r.width - 10), availH = Math.max(160, r.height - 10);
+    scale = Math.max(1, Math.floor((Math.min(availW, availH) * dpr) / (VH * TILE)));
+    let n = Math.floor((availW * dpr) / (TILE * scale));
+    if (n % 2 === 0) n -= 1;
+    VW = Math.max(3, n);
   } else {
-    cssW = Math.min(slot.clientWidth || 340,
+    VW = VH;
+    const cssW = Math.min(slot.clientWidth || 340,
       wide ? Math.max(200, window.innerHeight - slot.getBoundingClientRect().top - 12) : Infinity);
+    scale = Math.max(1, Math.floor((cssW * dpr) / (VW * TILE)));
   }
-  const scale = Math.max(1, Math.floor((cssW * dpr) / (VW * TILE)));
   const w = VW * TILE * scale, h = VH * TILE * scale;
   if (DG.canvas.width !== w || DG.canvas.height !== h) {
     DG.canvas.width = w; DG.canvas.height = h;
@@ -1909,7 +1922,7 @@ function screenDungeon() {
   const pad = [["NW", "↖"], ["N", "↑"], ["NE", "↗"], ["W", "←"], ["wait", "⏳"],
                ["E", "→"], ["SW", "↙"], ["S", "↓"], ["SE", "↘"]]
     .map(([d, g]) => `<button data-dir="${d}" class="${d === "wait" ? "wait" : ""}" aria-label="${d}">${g}</button>`).join("");
-  const viewBtns = `<button class="dg-mm-toggle ${DG.minimap ? "on" : ""}" data-a="dg-minimap" data-hk="m" aria-label="Minimap">▦</button><button class="dg-mm-toggle dg-zoom" data-a="dg-zoom" data-hk="+ = -" aria-label="Zoom">🔍<span style="font-size:9px">${VW}</span></button>`;
+  const viewBtns = `<button class="dg-mm-toggle ${DG.minimap ? "on" : ""}" data-a="dg-minimap" data-hk="m" aria-label="Minimap">▦</button><button class="dg-mm-toggle dg-zoom" data-a="dg-zoom" data-hk="+ = -" aria-label="Zoom">🔍<span style="font-size:9px">${ZOOM}</span></button>`;
   if (PLAY()) {
     return topbar() + `<div class="play play-floor">
       <div class="play-stage"><div class="dg-view" id="dgslot">${viewBtns}</div></div>
@@ -2097,8 +2110,9 @@ document.addEventListener("click", (ev) => {
     case "dg-descend": act("descend"); break;
     case "dg-escape": act("escape", {item_id: id}); break;
     case "dg-zoom": {
-      VW = VH = ZOOMS[(ZOOMS.indexOf(VW) + 1) % ZOOMS.length];
-      try { localStorage.setItem("hx_zoom", String(VW)); } catch (e) {}
+      // dgMount (via render) derives VH/VW from ZOOM for the current layout
+      ZOOM = ZOOMS[(ZOOMS.indexOf(ZOOM) + 1) % ZOOMS.length];
+      try { localStorage.setItem("hx_zoom", String(ZOOM)); } catch (e) {}
       render();
       break;
     }
