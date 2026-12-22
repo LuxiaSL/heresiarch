@@ -8,6 +8,7 @@ are legal for the current game phase.
 from __future__ import annotations
 
 import json
+import re
 import random
 from enum import Enum
 from pathlib import Path
@@ -145,7 +146,7 @@ _PHASE_TOOLS: dict[Phase, set[str]] = {
         "save_note", "read_notes", "save_run", "load_run", "list_saves",
     },
     Phase.IN_ZONE: {
-        "new_run", "fight", "move", "travel", "wait_turn", "descend", "get_map", "escape", "party_status", "equip", "unequip", "dismiss", "swap_roster",
+        "new_run", "fight", "move", "travel", "explore", "wait_turn", "descend", "get_map", "escape", "party_status", "equip", "unequip", "dismiss", "swap_roster",
         "use_scroll", "use_consumable",
         "leave_zone", "get_zone_status", "get_battle_record",
         "lookup_job", "lookup_ability", "lookup_item", "lookup_enemy",
@@ -595,10 +596,102 @@ class GameSession:
             self.run, results, trail = gl.dungeon.travel(run, int(x), int(y))
         except DungeonError as e:
             raise AgentError(str(e)) from e
+        return self._finish_walk(results, trail)
+
+    def explore(self) -> str:
+        """Auto-explore toward unexplored ground until something happens."""
+        self._require_phase("explore")
+        run = self._require_run()
+        gl = self._require_game_loop()
+        if not self.dungeon_mode:
+            raise AgentError("Not in dungeon mode.")
+        try:
+            self.run, results, trail = gl.dungeon.explore(run)
+        except DungeonError as e:
+            raise AgentError(str(e)) from e
+        return self._finish_walk(results, trail)
+
+    # Named travel targets → map glyphs (tiles or entities)
+    _TILE_TARGETS: dict[str, str] = {
+        "stairs": ">", ">": ">", "down": ">",
+        "entry": "<", "<": "<", "entrance": "<",
+        "exit": "X", "x": "X", "way out": "X",
+    }
+    _ENTITY_TARGETS: dict[str, str] = {
+        "item": "!", "items": "!", "!": "!",
+        "gold": "$", "$": "$",
+        "boss": "B",
+    }
+
+    def travel_to(self, target: str) -> str:
+        """Travel by name: stairs/entry/exit, item/gold/boss, a pack letter,
+        "explore", or coordinates "x,y". Picks the nearest by walking distance."""
+        self._require_phase("travel")
+        run = self._require_run()
+        if not self.dungeon_mode:
+            raise AgentError("Not in dungeon mode.")
+        if run.zone_state is None or run.zone_state.floor is None:
+            raise AgentError("Not on a dungeon floor.")
+        floor = run.zone_state.floor
+        t = (target or "").strip()
+        key = t.lower()
+        if key in ("explore", "unexplored", "?"):
+            return self.explore()
+
+        coords = re.fullmatch(r"\(?\s*(-?\d+)\s*[, ]\s*(-?\d+)\s*\)?", t)
+        if coords:
+            return self.travel(int(coords.group(1)), int(coords.group(2)))
+
+        from heresiarch.engine.dungeon.rules import path_to
+
+        candidates: list[tuple[int, int]] = []
+        what = t
+        if key in self._TILE_TARGETS:
+            glyph = self._TILE_TARGETS[key]
+            what = {">": "the stairs", "<": "the entry", "X": "the exit"}[glyph]
+            candidates = [
+                (x, y) for y in range(floor.height) for x in range(floor.width)
+                if floor.tiles[y][x] == glyph and floor.is_explored(x, y)
+            ]
+        else:
+            glyphs = S.floor_glyphs(floor)
+            if key in self._ENTITY_TARGETS:
+                g = self._ENTITY_TARGETS[key]
+                what = {"!": "an item", "$": "gold", "B": "the boss"}[g]
+                candidates = [(e.x, e.y) for gl_, e in glyphs if gl_ == g]
+            elif len(key) == 1 and key.isalpha():
+                what = f"pack {key}"
+                candidates = [(e.x, e.y) for gl_, e in glyphs if gl_ == key]
+            else:
+                raise AgentError(
+                    f"Unknown travel target {target!r}. Use stairs, entry, exit, "
+                    "item, gold, boss, a pack letter (a-z), explore, or x,y."
+                )
+        if not candidates:
+            hint = " Try `explore`." if what in ("the stairs", "the exit") else ""
+            raise AgentError(f"You don't know where {what} is yet.{hint}")
+        # Nearest by walking distance (packs don't block their own tile)
+        best: tuple[int, int] | None = None
+        best_len = 10**9
+        for cx, cy in candidates:
+            if (cx, cy) == (floor.player_x, floor.player_y):
+                raise AgentError(f"You're already on {what}.")
+            path = path_to(floor, cx, cy)
+            if path is not None and len(path) < best_len:
+                best, best_len = (cx, cy), len(path)
+        if best is None:
+            # Let travel produce its precise reason (blocked vs. unknown way)
+            cx, cy = candidates[0]
+            return self.travel(cx, cy)
+        return self.travel(*best)
+
+    def _finish_walk(
+        self, results: list[StepResult], trail: list[tuple[int, int]],
+    ) -> str:
+        """Shared tail of travel/explore: animate trail, merge messages."""
         self._last_trail = trail
         if not results:
             return self._zone_view_text()
-        # Merge the walk's messages into the final step for display
         final = results[-1]
         msgs = [m for r in results for m in r.messages]
         final = final.model_copy(update={"messages": msgs})
@@ -634,6 +727,8 @@ class GameSession:
             self._engaged_entity_ids = list(result.engaged_entity_ids)
             text = self._start_combat(enemies, initiative=result.initiative)
             header = "\n".join(result.messages)
+            if self._combat_opening[1]:
+                header += f"\n{self._combat_opening[1]}"
             if len(result.engaged_entity_ids) > 1:
                 header += f"\n{len(result.engaged_entity_ids) - 1} more pack(s) join the fight!"
             return header + "\n\n" + text

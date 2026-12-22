@@ -1014,3 +1014,111 @@ def test_walk_trail_does_not_outlive_its_step(dsession: GameSession) -> None:
     assert s.last_trail == []
     s.enter_zone("zone_01")
     assert s.last_trail == []
+
+
+# --- agent verbs: explore + named travel targets ----------------------------
+
+def _clear_with_agent_verbs(s: GameSession, max_calls: int = 80) -> int:
+    """Play the floors the way an agent would: fight what's in sight,
+    otherwise explore, then stairs/exit. Returns tool calls used."""
+    from heresiarch.agent.summarizer import floor_glyphs
+    from heresiarch.engine.dungeon.rules import nearest_frontier
+
+    calls = 0
+    while calls < max_calls:
+        if s.phase != Phase.IN_ZONE:
+            _fight_out(s)
+            continue
+        floor = s.run.zone_state.floor  # type: ignore[union-attr]
+        tile = floor.tile(floor.player_x, floor.player_y)
+        if tile == "X":
+            return calls
+        foes = [g for g, _ in floor_glyphs(floor) if g not in "!$"]
+        calls += 1
+        if tile == ">" and not foes and nearest_frontier(floor) is None:
+            s.descend()
+            continue
+        try:
+            s.travel_to("boss" if foes and foes[0] == "B" else (foes[0] if foes else "explore"))
+        except AgentError:
+            for fallback in ("explore", "stairs", "exit"):
+                try:
+                    s.travel_to(fallback)
+                    break
+                except AgentError:
+                    continue
+            else:
+                raise
+    raise AssertionError(f"not cleared in {max_calls} calls")
+
+
+def test_explore_clears_zone_01_in_few_calls(dsession: GameSession) -> None:
+    s = dsession
+    s.enter_zone("zone_01")
+    calls = _clear_with_agent_verbs(s)
+    assert s.run.zone_state.is_cleared  # type: ignore[union-attr]
+    assert calls <= 40, calls
+
+
+def test_nearest_frontier_borders_the_unknown(dsession: GameSession) -> None:
+    from heresiarch.engine.dungeon.rules import nearest_frontier
+
+    s = dsession
+    s.enter_zone("zone_01")
+    floor = s.run.zone_state.floor  # type: ignore[union-attr]
+    spot = nearest_frontier(floor)
+    assert spot is not None
+    x, y = spot
+    assert floor.is_explored(x, y) and floor.is_walkable(x, y)
+    assert any(
+        not floor.is_explored(x + dx, y + dy)
+        for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+        if 0 <= x + dx < floor.width and 0 <= y + dy < floor.height
+    )
+
+
+def test_travel_targets_resolve_or_explain(dsession: GameSession) -> None:
+    s = dsession
+    s.enter_zone("zone_01")
+    with pytest.raises(AgentError, match="Unknown travel target"):
+        s.travel_to("banana")
+    with pytest.raises(AgentError, match="stairs .* yet"):
+        s.travel_to("stairs")
+    with pytest.raises(AgentError, match="already on the entry"):
+        s.travel_to("entry")
+    floor = s.run.zone_state.floor  # type: ignore[union-attr]
+    # Coordinates: a known floor tile a step or two away
+    tx, ty = next(
+        (x, y) for y in range(floor.height) for x in range(floor.width)
+        if floor.is_explored(x, y) and floor.tiles[y][x] == "."
+        and max(abs(x - floor.player_x), abs(y - floor.player_y)) == 2
+    )
+    s.travel_to(f"{tx},{ty}")
+    if s.phase == Phase.IN_ZONE:
+        f2 = s.run.zone_state.floor  # type: ignore[union-attr]
+        assert (f2.player_x, f2.player_y) == (tx, ty) or f2.turn > floor.turn
+
+
+def test_floor_map_rulers_point_at_the_player(dsession: GameSession) -> None:
+    """The column under '@' on the units ruler is the player's x digit, and
+    the row label is the player's y — so an agent can read coordinates."""
+    s = dsession
+    s.enter_zone("zone_01")
+    text = s.get_map()
+    floor = s.run.zone_state.floor  # type: ignore[union-attr]
+    lines = text.splitlines()
+    row = next(ln for ln in lines if "@" in ln and ln.lstrip()[:1].isdigit())
+    label, _, rest = row.lstrip().partition(" ")
+    assert int(label) == floor.player_y
+    col = row.index("@")
+    units = lines[lines.index(row) - (floor.player_y - _first_row_label(lines)) - 1]
+    assert units[col] == str(floor.player_x % 10)
+    assert f"You are at {floor.player_x},{floor.player_y}" in text
+
+
+def _first_row_label(lines: list[str]) -> int:
+    """y label of the first map row (the line after the units ruler)."""
+    for i, ln in enumerate(lines):
+        if ln.strip().isdigit() and len(ln.strip()) > 3 and i + 1 < len(lines):
+            return int(lines[i + 1].split()[0])
+    raise AssertionError("no ruler found")

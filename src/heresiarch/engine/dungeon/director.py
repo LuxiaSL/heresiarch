@@ -26,6 +26,7 @@ from heresiarch.engine.dungeon.models import (
     DungeonTheme,
     TILE_ENTRY,
     TILE_EXIT,
+    TILE_STAIRS,
     Direction,
     EntityKind,
     FloorState,
@@ -33,6 +34,7 @@ from heresiarch.engine.dungeon.models import (
     StepResult,
 )
 from heresiarch.engine.dungeon.rules import (
+    nearest_frontier,
     path_to,
     take_turn,
     turn_rng,
@@ -364,6 +366,70 @@ class DungeonDirector:
             }
             if seen_now - seen_before:
                 res.messages.append("Something comes into view.")
+                break
+        return run, results, trail
+
+    def explore(
+        self, run: RunState, max_steps: int = TRAVEL_MAX_STEPS,
+    ) -> tuple[RunState, list[StepResult], list[tuple[int, int]]]:
+        """Auto-explore: walk to the nearest unexplored edge, again and again.
+
+        Each leg is an ordinary `travel`, so it stops on everything travel
+        stops on (contact, pickup, stairs/exit underfoot, a new enemy in
+        sight). It also stops the first time the stairs or the exit come
+        into view, and when nothing reachable is left unexplored.
+        """
+        results: list[StepResult] = []
+        trail: list[tuple[int, int]] = []
+
+        def landmarks(f: FloorState) -> set[str]:
+            return {
+                t for y in range(f.height) for x in range(f.width)
+                if (t := f.tiles[y][x]) in (TILE_STAIRS, TILE_EXIT) and f.is_explored(x, y)
+            }
+
+        while len(results) < max_steps:
+            floor = self.floor(run)
+            target = nearest_frontier(floor)
+            if target is None:
+                note = (
+                    "A pack stands between you and unexplored ground: "
+                    "fight it, or wait for it to move."
+                    if nearest_frontier(floor, avoid_enemies=False) is not None
+                    else "Nothing left to explore that you can reach."
+                )
+                if not results:
+                    raise DungeonError(note)
+                results[-1].messages.append(note)
+                break
+            known = landmarks(floor)
+            foes_before = {
+                e.id for e in visible_entities(floor) if e.kind != EntityKind.ITEM
+            }
+            run, leg, leg_trail = self.travel(
+                run, target[0], target[1], max_steps=max_steps - len(results),
+            )
+            results.extend(leg)
+            trail.extend(leg_trail)
+            if not leg:
+                break
+            floor = self.floor(run)
+            if (floor.player_x, floor.player_y) != target:
+                break  # travel was interrupted: let the player look
+            if leg[-1].outcome not in (StepOutcome.MOVED, StepOutcome.WAITED):
+                break
+            # A pack or boss that came into view on the leg's LAST step
+            # (travel has "arrived", so it can't be read from position)
+            if {
+                e.id for e in visible_entities(floor) if e.kind != EntityKind.ITEM
+            } - foes_before:
+                break
+            found = landmarks(floor) - known
+            if found:
+                names = {TILE_STAIRS: "the stairs", TILE_EXIT: "the way out"}
+                leg[-1].messages.append(
+                    "You spot " + " and ".join(names[t] for t in sorted(found)) + "."
+                )
                 break
         return run, results, trail
 

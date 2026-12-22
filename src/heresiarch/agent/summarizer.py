@@ -1003,15 +1003,37 @@ def _render_combat_event(
 # Dungeon floor (dungeon mode)
 # ----------------------------------------------------------------------
 
+def floor_glyphs(floor) -> list[tuple[str, object]]:
+    """(glyph, entity) for everything in sight, in a stable order.
+
+    The one place map letters are assigned, so the ASCII map, its
+    "In sight" list and `travel to=<letter>` always agree. Packs get
+    a, b, c… in sight order; bosses B, items !, gold $.
+    """
+    from heresiarch.engine.dungeon.models import EntityKind
+    from heresiarch.engine.dungeon.rules import visible_entities
+
+    out: list[tuple[str, object]] = []
+    letter = ord("a")
+    for e in visible_entities(floor):
+        if e.kind == EntityKind.ITEM:
+            out.append(("$" if e.gold > 0 else "!", e))
+        elif e.kind == EntityKind.BOSS:
+            out.append(("B", e))
+        else:
+            out.append((chr(letter) if letter <= ord("z") else "?", e))
+            letter += 1
+    return out
+
+
 def summarize_floor(run: RunState, game_data: GameData, last_step=None) -> str:
     """ASCII view of the explored floor + what's in sight.
 
     Legend: @ you, # wall, . floor, < entry (way out), > stairs, X exit,
     ! item, $ gold, a-z enemy packs (letter = list below), B boss,
-    space = unexplored.
+    space = unexplored. Rulers give x (columns, top) and y (rows, left).
     """
-    from heresiarch.engine.dungeon.models import EntityKind
-    from heresiarch.engine.dungeon.rules import pack_label, visible_entities
+    from heresiarch.engine.dungeon.rules import pack_label
 
     zs = run.zone_state
     if zs is None or zs.floor is None or not run.current_zone_id:
@@ -1027,28 +1049,21 @@ def summarize_floor(run: RunState, game_data: GameData, last_step=None) -> str:
             row.append(floor.tiles[y][x] if floor.is_explored(x, y) else " ")
         rows.append(row)
 
-    seen = visible_entities(floor)
     lines_ents: list[str] = []
-    letter = ord("a")
-    for e in seen:
+    for glyph, e in floor_glyphs(floor):
         dx, dy = e.x - floor.player_x, e.y - floor.player_y
-        where = f"{_rel(dx, dy)} ({max(abs(dx), abs(dy))} steps)"
-        if e.kind == EntityKind.ITEM and e.gold > 0:
-            rows[e.y][e.x] = "$"
+        where = f"{_rel(dx, dy)} ({max(abs(dx), abs(dy))} steps) at {e.x},{e.y}"
+        rows[e.y][e.x] = glyph
+        if glyph == "$":
             lines_ents.append(f"  $ {e.gold} gold — {where}")
-        elif e.kind == EntityKind.ITEM:
-            rows[e.y][e.x] = "!"
+        elif glyph == "!":
             item = game_data.items.get(e.item_id or "")
             lines_ents.append(f"  ! {item.name if item else e.item_id} — {where}")
-        elif e.kind == EntityKind.BOSS:
-            rows[e.y][e.x] = "B"
+        elif glyph == "B":
             lines_ents.append(f"  B BOSS {pack_label(e)} — {where}")
         else:
-            ch = chr(letter) if letter <= ord("z") else "?"
-            letter += 1
-            rows[e.y][e.x] = ch
             state = "CHASING YOU" if e.alerted else "wandering"
-            lines_ents.append(f"  {ch} {pack_label(e)} [{state}] — {where}")
+            lines_ents.append(f"  {glyph} {pack_label(e)} [{state}] — {where}")
     rows[floor.player_y][floor.player_x] = "@"
 
     # Crop to explored bounds (+1) so the agent isn't fed blank rows
@@ -1056,7 +1071,15 @@ def summarize_floor(run: RunState, game_data: GameData, last_step=None) -> str:
     ys = [y for y in range(floor.height) if any(c != " " for c in rows[y])]
     x0, x1 = max(0, min(xs) - 1), min(floor.width, max(xs) + 2)
     y0, y1 = max(0, min(ys) - 1), min(floor.height, max(ys) + 2)
-    art = ["".join(rows[y][x0:x1]).rstrip() for y in range(y0, y1)]
+    # Rulers: tens digit where a decade starts (and at the left edge),
+    # units digit on every column; y labels on every row
+    pad = len(str(y1 - 1)) + 1
+    tens = "".join(
+        str(x // 10 % 10) if (x % 10 == 0 or x == x0) else " " for x in range(x0, x1)
+    )
+    units = "".join(str(x % 10) for x in range(x0, x1))
+    art = [" " * pad + tens.rstrip(), " " * pad + units]
+    art += [f"{y:>{pad - 1}} " + "".join(rows[y][x0:x1]).rstrip() for y in range(y0, y1)]
 
     total = f"/{floor.total_floors}" if floor.total_floors else ""
     header = f"=== {zone_name} — Floor {floor.floor_number}{total} | turn {floor.turn} ==="
@@ -1090,8 +1113,13 @@ def summarize_floor(run: RunState, game_data: GameData, last_step=None) -> str:
     if escapes:
         lines.append(f"Escape items: {', '.join(escapes)} (`escape <item_id>`, also mid-fight)")
     lines.append(
-        "Actions: move <N|NE|E|SE|S|SW|W|NW>, travel <x> <y>, wait_turn, "
-        "descend, leave_zone, escape"
+        f"You are at {floor.player_x},{floor.player_y}. "
+        "Legend: @ you  # wall  . floor  < entry  > stairs  X exit  "
+        "! item  $ gold  a-z packs  B boss"
+    )
+    lines.append(
+        "Actions: explore | travel to=<stairs|entry|exit|item|gold|boss|a-z|x,y> | "
+        "move <N|NE|E|SE|S|SW|W|NW> | wait_turn | descend | leave_zone | escape"
     )
     return "\n".join(lines)
 

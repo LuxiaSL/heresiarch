@@ -399,6 +399,46 @@ def turn_rng(floor: FloorState) -> random.Random:
 # Pathing (tap-to-travel)
 # ----------------------------------------------------------------------
 
+def nearest_frontier(
+    floor: FloorState, avoid_enemies: bool = True,
+) -> tuple[int, int] | None:
+    """The closest reachable known tile that borders unexplored ground.
+
+    Breadth-first over EXPLORED walkable tiles (the same moves `path_to`
+    allows, visible packs blocking), so the answer is the nearest edge of
+    the map you can actually walk to. None when nothing reachable borders
+    the unknown: the floor is explored as far as you can get.
+    """
+    start = (floor.player_x, floor.player_y)
+    blocked = {
+        (e.x, e.y) for e in visible_entities(floor)
+        if avoid_enemies and e.kind in _ENEMY_KINDS
+    }
+
+    def borders_unknown(x: int, y: int) -> bool:
+        for d in ALL_DIRECTIONS:
+            nx, ny = x + d.delta[0], y + d.delta[1]
+            if 0 <= nx < floor.width and 0 <= ny < floor.height and not floor.is_explored(nx, ny):
+                return True
+        return False
+
+    seen = {start}
+    q: deque[tuple[int, int]] = deque([start])
+    while q:
+        x, y = q.popleft()
+        if (x, y) != start and borders_unknown(x, y):
+            return (x, y)
+        for d in sorted(ALL_DIRECTIONS, key=lambda d: d.is_diagonal):
+            if not can_step(floor, x, y, d):
+                continue
+            n = (x + d.delta[0], y + d.delta[1])
+            if n in seen or n in blocked or not floor.is_explored(*n):
+                continue
+            seen.add(n)
+            q.append(n)
+    return None
+
+
 def path_to(
     floor: FloorState, tx: int, ty: int, avoid_enemies: bool = True,
 ) -> list[Direction] | None:

@@ -1,11 +1,15 @@
 """MCP server: exposes Heresiarch as tool-use interface for AI agents.
 
 Run with:
-    python -m heresiarch.agent.server
+    python -m heresiarch.agent.server            # dungeon floors (the game humans play)
+    python -m heresiarch.agent.server --linear   # the old fight-list zones
+(or set HERESIARCH_LINEAR=1)
 """
 
 from __future__ import annotations
 
+import os
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -24,7 +28,10 @@ server = Server("heresiarch")
 # Resolve data path relative to the heresiarch package, not CWD
 _PACKAGE_ROOT = Path(__file__).resolve().parent.parent.parent.parent  # src/heresiarch/agent -> heresiarch/
 _DATA_PATH = _PACKAGE_ROOT / "data"
-session = GameSession(data_path=_DATA_PATH)
+# Dungeon mode is the real game (phone, desktop, oikos). Linear mode keeps
+# the old fight list for comparisons with the sims.
+LINEAR = "--linear" in sys.argv or os.environ.get("HERESIARCH_LINEAR") == "1"
+session = GameSession(data_path=_DATA_PATH, dungeon_mode=not LINEAR)
 
 # Auto-load autosave if it exists
 try:
@@ -91,7 +98,11 @@ TOOLS: list[Tool] = [
     ),
     Tool(
         name="enter_zone",
-        description="Enter a zone to begin fighting encounters.",
+        description=(
+            "Enter a zone. On dungeon floors (default) you arrive at the entry (<) of "
+            "floor 1; find the stairs (>) down, and on the last floor the boss guards the "
+            "exit (X). Linear mode: encounters come one by one via `fight`."
+        ),
         inputSchema={
             "type": "object",
             "properties": {
@@ -102,7 +113,11 @@ TOOLS: list[Tool] = [
     ),
     Tool(
         name="leave_zone",
-        description="Exit current zone. Progress is saved for re-entry.",
+        description=(
+            "Exit the current zone; progress is saved for re-entry. On dungeon floors you "
+            "can only walk out while standing on the entry (<), stairs (>) or exit (X); "
+            "anywhere else needs an escape item (`escape`)."
+        ),
         inputSchema={"type": "object", "properties": {}},
     ),
 
@@ -138,8 +153,84 @@ TOOLS: list[Tool] = [
     # Combat
     Tool(
         name="fight",
-        description="Start the next encounter in the current zone.",
+        description=(
+            "LINEAR MODE ONLY: start the next encounter in the current zone. "
+            "On dungeon floors (the default) you fight by walking into a pack: "
+            "use travel/explore/move."
+        ),
         inputSchema={"type": "object", "properties": {}},
+    ),
+
+    # Dungeon floors (default mode)
+    Tool(
+        name="get_map",
+        description=(
+            "Show the current dungeon floor as ASCII: explored tiles with x/y rulers, "
+            "you (@), packs (a-z), boss (B), items (!), gold ($), entry (<), "
+            "stairs (>), exit (X), plus everything in sight with coordinates."
+        ),
+        inputSchema={"type": "object", "properties": {}},
+    ),
+    Tool(
+        name="explore",
+        description=(
+            "Auto-explore: walk toward the nearest unexplored ground, leg after leg, "
+            "until something happens (a pack comes into view, you reach stairs/exit, "
+            "pick up an item, get ambushed, or spot the stairs). The usual way to "
+            "move around a floor. Every step is a turn: packs move too."
+        ),
+        inputSchema={"type": "object", "properties": {}},
+    ),
+    Tool(
+        name="travel",
+        description=(
+            "Walk to a target over explored ground, stopping early if anything comes "
+            "into view. `to` is one of: stairs, entry, exit, item, gold, boss, a pack "
+            "letter from the map (a-z: walking into a pack starts the fight with "
+            "first strike), explore, or coordinates \"x,y\". Picks the nearest by "
+            "walking distance."
+        ),
+        inputSchema={
+            "type": "object",
+            "properties": {
+                "to": {"type": "string", "description": "stairs | entry | exit | item | gold | boss | a-z | explore | x,y"},
+            },
+            "required": ["to"],
+        },
+    ),
+    Tool(
+        name="move",
+        description=(
+            "Take one step: N, NE, E, SE, S, SW, W, NW (y grows southward). "
+            "Walking into a pack attacks it (first strike: +1 AP). Packs move after you."
+        ),
+        inputSchema={
+            "type": "object",
+            "properties": {"direction": {"type": "string", "enum": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]}},
+            "required": ["direction"],
+        },
+    ),
+    Tool(
+        name="wait_turn",
+        description="Stand still for one turn. Packs still move (a pack that reaches you ambushes: -1 AP).",
+        inputSchema={"type": "object", "properties": {}},
+    ),
+    Tool(
+        name="descend",
+        description="Take the stairs (>) you're standing on down to the next floor. HP carries over; there is no regen.",
+        inputSchema={"type": "object", "properties": {}},
+    ),
+    Tool(
+        name="escape",
+        description=(
+            "Tear an escape item (e.g. an escape ofuda) to leave the zone from anywhere, "
+            "even mid-fight. Damage taken stays; no XP or loot from an abandoned fight."
+        ),
+        inputSchema={
+            "type": "object",
+            "properties": {"item_id": {"type": "string"}},
+            "required": ["item_id"],
+        },
     ),
     Tool(
         name="submit_decisions",
@@ -502,6 +593,22 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
         # Combat
         case "fight":
             return _call(session.fight)
+
+        # Dungeon floors
+        case "get_map":
+            return _call(session.get_map)
+        case "explore":
+            return _call(session.explore)
+        case "travel":
+            return _call(session.travel_to, str(arguments["to"]))
+        case "move":
+            return _call(session.move, arguments["direction"])
+        case "wait_turn":
+            return _call(session.wait_turn)
+        case "descend":
+            return _call(session.descend)
+        case "escape":
+            return _call(session.escape, arguments["item_id"])
         case "submit_decisions":
             return _call(session.submit_decisions, arguments["decisions"])
         case "get_combat_state":
