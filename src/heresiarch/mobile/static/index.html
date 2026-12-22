@@ -1630,7 +1630,15 @@ function dgTileCode(v, x, y) {
   return v.tiles[y][x];
 }
 function dgWalk(v, x, y) { return WALKABLE.has(dgTileCode(v, x, y)); }
-function dgHash(x, y) { return ((x * 73856093) ^ (y * 19349663)) >>> 0; }
+// Per-tile hash for floor variants and decor. The low bits of the raw
+// product-XOR repeat every 4 tiles (both primes are odd), which drew the
+// floor variants as a visible lattice, so the bits are avalanched first.
+function dgHash(x, y) {
+  let h = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x7feb352d);
+  h = Math.imul(h ^ (h >>> 15), 0x846ca68b);
+  return (h ^ (h >>> 16)) >>> 0;
+}
 
 function dgDrawTile(ctx, v, x, y, px, py) {
   const c = dgTileCode(v, x, y);
