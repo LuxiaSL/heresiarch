@@ -131,6 +131,25 @@
   .dg-pad button { min-height: 0; padding: 0; font-size: 18px; border-radius: 12px;
     touch-action: none; user-select: none; -webkit-user-select: none; }
   .dg-pad button.wait { font-size: 13px; color: var(--dim); }
+  /* Dungeon screen grid: a column on phones; map | sidebar when the window
+     is landscape (desktop, a tube in oikos). Keys hint only when wide. */
+  .dg-grid { display: grid; grid-template-columns: 100%;
+    grid-template-areas: "hud" "msg" "view" "controls" "below"; }
+  .dg-hud { grid-area: hud; } .dg-msg { grid-area: msg; } .dg-view { grid-area: view; }
+  .dg-controls { grid-area: controls; } #dg-below { grid-area: below; }
+  .dg-keys { display: none; grid-area: keys; margin: 6px 2px; }
+  .dg-keys kbd { font: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+  @media (min-aspect-ratio: 5/4) and (min-width: 600px) {
+    body { padding-bottom: 12px; }
+    .dg-grid { grid-template-columns: minmax(0, 1fr) minmax(250px, 34%);
+      grid-template-areas: "view hud" "view msg" "view controls" "view keys" "view below";
+      grid-template-rows: auto auto auto auto 1fr; column-gap: 14px; align-items: start; }
+    .dg-view { align-self: start; }
+    .dg-keys { display: block; }
+    #dg-below { max-height: calc(100vh - 330px); overflow-y: auto; }
+    .dg-controls { flex-direction: column; }
+    .dg-pad { align-self: center; }
+  }
   .dg-mm-toggle { position: absolute; top: 6px; right: 6px; z-index: 3; min-height: 0;
     width: 34px; height: 34px; padding: 0; font-size: 15px; border-radius: 8px;
     background: rgba(13,13,18,.72); color: var(--dim); }
@@ -1240,6 +1259,7 @@ function screenVictory() {
 // Art comes from sprites/atlas.json (art/build.py); with no atlas, a
 // placeholder renderer draws readable colored tiles instead.
 const TILE = 16;
+const DG_WIDE = "(min-aspect-ratio: 5/4) and (min-width: 600px)";
 // Zoom: viewport width in tiles (odd = centered hero). Square view.
 const ZOOMS = [11, 15, 19];
 let VW = 15, VH = 15;
@@ -1374,7 +1394,11 @@ function dgMount() {
   // is an integer multiple of the art, and the CSS size is set so the
   // browser never resamples it (no shimmer, no filter needed).
   const dpr = window.devicePixelRatio || 1;
-  const cssW = slot.clientWidth || 340;
+  // Landscape (desktop, a CRT in oikos): the map column is as tall as the
+  // window allows, so fit the square view to the height as well as the width
+  const wide = window.matchMedia(DG_WIDE).matches;
+  const cssW = Math.min(slot.clientWidth || 340,
+    wide ? Math.max(200, window.innerHeight - slot.getBoundingClientRect().top - 12) : Infinity);
   const scale = Math.max(1, Math.floor((cssW * dpr) / (VW * TILE)));
   const w = VW * TILE * scale, h = VH * TILE * scale;
   if (DG.canvas.width !== w || DG.canvas.height !== h) {
@@ -1386,6 +1410,9 @@ function dgMount() {
   DG.ctx = DG.canvas.getContext("2d");
   if (!DG.raf) DG.raf = requestAnimationFrame(dgLoop);
 }
+window.addEventListener("resize", () => {
+  if (document.getElementById("dgslot")) dgMount();
+});
 function dgLoop(now) {
   if (!DG.canvas || !DG.canvas.isConnected || !DG.view) { DG.raf = 0; return; }
   dgDraw(now);
@@ -1695,15 +1722,17 @@ function screenDungeon() {
   const pad = [["NW", "↖"], ["N", "↑"], ["NE", "↗"], ["W", "←"], ["wait", "⏳"],
                ["E", "→"], ["SW", "↙"], ["S", "↓"], ["SE", "↘"]]
     .map(([d, g]) => `<button data-dir="${d}" class="${d === "wait" ? "wait" : ""}" aria-label="${d}">${g}</button>`).join("");
-  return topbar() + `
+  return topbar() + `<div class="dg-grid">
     <div class="dg-hud" id="dg-hud">${dgHudHtml()}</div>
     <div class="dg-msg" id="dg-msg">${dgMsgHtml()}</div>
+    <div class="dg-keys dim small">arrows / WASD / numpad to move · <kbd>.</kbd> wait · <kbd>&gt;</kbd> descend · tap or click a tile to walk there</div>
     <div class="dg-view" id="dgslot"><button class="dg-mm-toggle ${DG.minimap ? "on" : ""}" data-a="dg-minimap" aria-label="Minimap">▦</button><button class="dg-mm-toggle dg-zoom" data-a="dg-zoom" aria-label="Zoom">🔍<span style="font-size:9px">${VW}</span></button></div>
     <div class="dg-controls">
       <div class="dg-actions" id="dg-actions">${dgActionsHtml()}</div>
       <div class="dg-pad">${pad}</div>
     </div>
-    <div id="dg-below">${dgBelowHtml()}</div>`;
+    <div id="dg-below">${dgBelowHtml()}</div>
+  </div>`;
 }
 function dgPatch() {
   const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
