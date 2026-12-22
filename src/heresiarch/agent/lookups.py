@@ -322,7 +322,7 @@ def lookup_formula_view(topic: str) -> str:
             "If char_level > zone_xp_cap:\n"
             "  penalty = 50% per level over cap, floored at 10% of base\n"
             "\n"
-            "Overstay penalty: -5% XP per extra battle, floored at 10%"
+            "Overstay penalty: -5% XP per extra battle, reaching 0 at 20"
         ),
         "bonus_actions": (
             "=== Speed Bonus Actions ===\n"
@@ -346,9 +346,12 @@ def lookup_formula_view(topic: str) -> str:
         "overstay": (
             "=== Overstay Mechanics ===\n"
             "After clearing a zone, you can keep fighting.\n"
-            "Each extra battle: -5% to money, item drops, and XP.\n"
-            "Floor: 10% rewards at 18+ extra battles.\n"
-            "Guaranteed drops are unaffected."
+            "Each extra battle: -5% to money and XP (nothing at 20+),\n"
+            "and -5 points off every item drop chance (a 25% drop is\n"
+            "gone after 5 extra battles).\n"
+            "Guaranteed drops are unaffected.\n"
+            "The Pit (endless) counts every battle the same way, on top\n"
+            "of its level taper; a lodge rest resets the Pit's count."
         ),
         "cheat_survive": (
             "=== Cheat/Survive/Normal ===\n"

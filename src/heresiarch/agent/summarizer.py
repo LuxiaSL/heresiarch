@@ -637,7 +637,7 @@ def summarize_zone_status(run: RunState, game_data: GameData) -> str:
     if zs.is_cleared:
         lines.append(f"Status: CLEARED")
         if zs.overstay_battles > 0:
-            penalty = min(90, zs.overstay_battles * 5)
+            penalty = min(100, zs.overstay_battles * 5)
             lines.append(f"Overstay: {zs.overstay_battles} battles (-{penalty}% rewards)")
         lines.append("")
         lines.append("Zone is cleared. You can fight for diminishing returns or leave.")

@@ -1093,3 +1093,21 @@ class TestCHAPoolInteraction:
             assert "item_a" in result.item_ids, (
                 f"Seed {seed}: guaranteed pool should fire despite 100 overstay battles"
             )
+
+
+def test_overstay_summary_matches_the_decay_to_zero(game_data) -> None:
+    """The zone summary reports the same penalty the engine applies: -5% per
+    overstay battle, all the way to nothing at 20 (not capped at -90%)."""
+    import random
+
+    from heresiarch.agent.summarizer import summarize_zone_status
+    from heresiarch.engine.game_loop import GameLoop
+    from heresiarch.engine.loot import OVERSTAY_PENALTY_PER_BATTLE
+
+    gl = GameLoop(game_data=game_data, rng=random.Random(42))
+    run = gl.new_run("r", "Hero", "einherjar")
+    run = gl.enter_zone(run, "zone_01")
+    zs = run.zone_state.model_copy(update={"is_cleared": True, "overstay_battles": 24})
+    run = run.model_copy(update={"zone_state": zs})
+    assert max(0.0, 1.0 - OVERSTAY_PENALTY_PER_BATTLE * 24) == 0.0
+    assert "(-100% rewards)" in summarize_zone_status(run, game_data)

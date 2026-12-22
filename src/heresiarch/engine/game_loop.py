@@ -623,7 +623,7 @@ class GameLoop:
             and run.zone_state.current_encounter_index < lodge_cap
         )
 
-        # Overstay XP penalty (same curve as loot: -5% per battle, floor 10%)
+        # Overstay XP penalty (same curve as gold: -5% per battle, 0 at 20)
         overstay = run.zone_state.overstay_battles if run.zone_state else 0
         from heresiarch.engine.loot import OVERSTAY_PENALTY_PER_BATTLE
         overstay_xp_mult = max(0.0, 1.0 - OVERSTAY_PENALTY_PER_BATTLE * overstay)
