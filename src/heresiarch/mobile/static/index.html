@@ -172,6 +172,78 @@
   .stage .foe .mini > div { height: 100%; background: var(--red); border-radius: 2px; transition: width .25s; }
   @keyframes hxbob { 0%,100% {transform: translateY(0)} 50% {transform: translateY(-3px)} }
   .spr { image-rendering: pixelated; background-repeat: no-repeat; }
+
+  /* ================= desk / tube: JRPG windows =================
+     html[data-mode] is "phone" (default column), "desk" (a wide native
+     window) or "tube" (framed: an oikos CRT screen, any iframe, ?embed).
+     .win is the classic bordered menu window; .kh are key hints, shown
+     only where there's a keyboard. */
+  .win { position: relative; background: linear-gradient(180deg, #262c78 0%, #161a4d 60%, #10133a 100%);
+    border: 3px solid #e8e4d8; border-radius: 9px; padding: 14px 12px 10px;
+    box-shadow: inset 0 0 0 2px #0b0d2a, 0 0 0 2px #07070c, 0 6px 18px rgba(0,0,0,.45); }
+  .win > .wt { position: absolute; top: -11px; left: 12px; padding: 1px 8px; font-size: 11px;
+    letter-spacing: 2px; color: var(--gold); background: #161a4d; border: 2px solid #e8e4d8;
+    border-radius: 6px; text-transform: uppercase; }
+  .win .card { background: transparent; border: 0; padding: 4px 0; margin: 4px 0; }
+  .win .chip { background: rgba(255,255,255,.06); border-color: rgba(232,228,216,.25); }
+  .win .chip.sel { background: #3b2f86; border-color: var(--gold); }
+  .win .chip.sel::before { content: "▸ "; color: var(--gold); }
+  .win button:not(.chip) { background: rgba(255,255,255,.07); border-color: rgba(232,228,216,.3); }
+  .win button.primary { background: var(--accent); border-color: #c9bdff; }
+  .win .seg { border-color: rgba(232,228,216,.3); }
+  .win .seg button { background: transparent; }
+  .win .seg button.sel { background: #3b2f86; color: #fff; }
+  .win .hpbar { background: #0b0d2a; }
+  .kh { display: none; }
+  html[data-mode=desk] .kh, html[data-mode=tube] .kh { display: inline-block; font: inherit;
+    font-size: 10px; line-height: 1; padding: 2px 4px; margin-left: 6px; border-radius: 4px;
+    border: 1px solid rgba(232,228,216,.45); color: var(--dim); vertical-align: middle; }
+  .keybar { color: var(--dim); font-size: 11px; line-height: 1.7; }
+  .keybar kbd { font: inherit; border: 1px solid rgba(232,228,216,.35); border-radius: 4px; padding: 0 4px; color: var(--fg); }
+
+  html[data-mode=desk] body, html[data-mode=tube] body { padding: 0; min-height: 100vh; }
+  html[data-mode=desk] body { background:
+    radial-gradient(ellipse at 50% 0%, #1b1840 0%, #0d0d12 60%) fixed; }
+  html[data-mode=desk] .topbar, html[data-mode=tube] .topbar { padding: 8px 16px; background: transparent; position: static; }
+  /* generic screens: a centred column in one big window */
+  html[data-mode=desk] #app.scr-generic, html[data-mode=tube] #app.scr-generic {
+    max-width: 780px; margin: 0 auto; padding: 0 16px 24px; }
+  html[data-mode=desk] #app.scr-generic .sticky-bottom, html[data-mode=tube] #app.scr-generic .sticky-bottom {
+    position: sticky; bottom: 0; padding: 18px 0 12px; background: linear-gradient(rgba(13,13,18,0), #0d0d12 45%); }
+  /* ...whose cards wear the same window chrome as the play screens */
+  html[data-mode=desk] #app.scr-generic > .card, html[data-mode=tube] #app.scr-generic > .card {
+    background: linear-gradient(180deg, #262c78 0%, #161a4d 60%, #10133a 100%);
+    border: 3px solid #e8e4d8; border-radius: 9px; margin: 12px 0;
+    box-shadow: inset 0 0 0 2px #0b0d2a, 0 0 0 2px #07070c, 0 6px 18px rgba(0,0,0,.45); }
+  html[data-mode=desk] #app.scr-generic > .card .hpbar, html[data-mode=tube] #app.scr-generic > .card .hpbar { background: #0b0d2a; }
+  html[data-mode=desk] #app.scr-generic > .card button:not(.primary):not(.gold):not(.danger):not(.chip),
+  html[data-mode=tube] #app.scr-generic > .card button:not(.primary):not(.gold):not(.danger):not(.chip) {
+    background: rgba(255,255,255,.07); border-color: rgba(232,228,216,.3); }
+  html[data-mode=tube] { font-size: 15px; }
+  html[data-mode=tube] body { overflow: hidden; }
+  html[data-mode=tube] #app.scr-generic { height: 100vh; overflow-y: auto; }
+
+  /* play screens (floor, battle): stage left, windows right, no page scroll */
+  .play { display: grid; gap: 18px 16px; padding: 4px 16px 14px;
+    grid-template-columns: minmax(0, 1fr) var(--side, 370px);
+    grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "stage side" "msg side";
+    height: calc(100vh - 40px); }
+  html[data-mode=tube] .play { --side: 330px; height: calc(100vh - 36px); gap: 14px 12px; padding: 2px 12px 10px; }
+  .play-stage { grid-area: stage; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .play-msg { grid-area: msg; min-height: 64px; max-height: 26vh; display: flex; flex-direction: column; margin-top: 8px; }
+  .play-msg .log, .play-msg .dg-msg { flex: 1; min-height: 0; overflow-y: auto; }
+  .play-side { grid-area: side; min-height: 0; overflow-y: auto; display: flex; flex-direction: column;
+    gap: 18px; padding: 12px 4px 4px; }
+  .play .log { background: transparent; border: 0; padding: 0; max-height: none; }
+  .play .dg-view { border: 3px solid #e8e4d8; box-shadow: 0 0 0 2px #07070c; border-radius: 9px; }
+  .play-stage .stage { margin: 0; border: 3px solid #e8e4d8; box-shadow: 0 0 0 2px #07070c; border-radius: 9px; }
+  .play .cmd { transition: box-shadow .12s; }
+  .play .cmd.focus { box-shadow: inset 0 0 0 2px #0b0d2a, 0 0 0 2px var(--gold), 0 6px 18px rgba(0,0,0,.45); }
+  .enemy-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; margin: 6px 0; }
+  .enemy-row .hpbar { grid-column: 1 / -1; margin-top: 0; }
+  .enemy-row.dead { opacity: .35; }
+  .play-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .play-actions button { flex: 1; }
 </style>
 </head>
 <body>
@@ -181,6 +253,30 @@
 <script>
 "use strict";
 let S = null;                 // last StatePayload
+
+// ---------- layout mode ----------
+// phone: the touch column. desk: a wide native window, JRPG windows and
+// hotkeys. tube: framed (an oikos CRT screen, any iframe, ?embed) — the
+// desk layout tuned to a 4:3 glass with no page scroll.
+const EMBED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })()
+  || new URLSearchParams(location.search).has("embed");
+function layoutMode() {
+  const wide = window.matchMedia("(min-width: 860px) and (min-aspect-ratio: 5/4)").matches;
+  if (EMBED) return window.innerWidth >= 600 ? "tube" : "phone";
+  return wide ? "desk" : "phone";
+}
+let MODE = layoutMode();
+document.documentElement.dataset.mode = MODE;
+const PLAY = () => MODE !== "phone";
+window.addEventListener("resize", () => {
+  const m = layoutMode();
+  if (m === MODE) return;
+  MODE = m;
+  document.documentElement.dataset.mode = m;
+  if (typeof render === "function" && S) render();
+});
+/** A key hint, visible on desk/tube only. */
+const kh = (k) => `<kbd class="kh">${k}</kbd>`;
 const ui = {
   selJob: null, D: {}, lastRound: -1, lastPhase: "",
   pickUse: null, lootSel: new Set(), busy: false,
@@ -530,13 +626,15 @@ function itemDetail(it) {
     bits.push(`+${v} ${k} for one fight`);
   return bits.join(" · ");
 }
-function confirmRow(key, label, action, extra, confirmLabel) {
+function confirmRow(key, label, action, extra, confirmLabel, hk) {
   // Two-step destructive/consuming button: first tap arms, second confirms.
+  // hk: a hotkey that arms, then confirms (press it twice).
+  const hka = hk ? ` data-hk="${hk}"` : "";
   if (ui.confirm === key) {
-    return `<button class="danger" data-a="${action}" ${extra || ""}>${confirmLabel || "Confirm"}</button>
-      <button data-a="confirm-cancel">✕</button>`;
+    return `<button class="danger" data-a="${action}" ${extra || ""}${hka}>${confirmLabel || "Confirm"}${hk ? kh(hk.toUpperCase()) : ""}</button>
+      <button data-a="confirm-cancel" data-hk="Escape">✕</button>`;
   }
-  return `<button data-a="confirm-arm" data-key="${esc(key)}">${label}</button>`;
+  return `<button data-a="confirm-arm" data-key="${esc(key)}"${hka}>${label}${hk ? kh(hk.toUpperCase()) : ""}</button>`;
 }
 // Collapsible section that remembers its open/closed state (nit: drop
 // menus must not reset when the screen re-renders between fights).
@@ -738,9 +836,9 @@ function mapDetailCard(m) {
   let btn = "";
   switch (a.tap_action) {
     case "enter_zone":
-      btn = `<button ${primary} data-a="enter-zone" data-id="${esc(a.id)}">${a.status === "cleared" ? "Re-enter" : "Embark"}</button>`; break;
+      btn = `<button ${primary} data-a="enter-zone" data-id="${esc(a.id)}" data-hk="Enter">${a.status === "cleared" ? "Re-enter" : "Embark"}${kh("Enter")}</button>`; break;
     case "enter_town":
-      btn = `<button class="gold" data-a="enter-town" data-id="${esc(a.id)}">⌂ Visit</button>`; break;
+      btn = `<button class="gold" data-a="enter-town" data-id="${esc(a.id)}" data-hk="Enter">⌂ Visit${kh("Enter")}</button>`; break;
     case "fight":
       // No button: the zone screen always shows the primary Fight
       // right below — two ⚔ buttons on one screen read as a mistake
@@ -760,12 +858,12 @@ function mapDetailCard(m) {
   // is deliberately independent of panning the map art.
   const many = m.navigable_ids.length > 1;
   return `<div class="card"><div class="row">
-    ${many ? `<button class="small" data-a="map-prev" aria-label="previous destination">◀</button>` : ""}
+    ${many ? `<button class="small" data-a="map-prev" data-hk="ArrowLeft ArrowUp" aria-label="previous destination">◀</button>` : ""}
     <div class="grow"><span class="name small">${esc(a.label || a.id)}</span>
       ${a.detail ? `<div class="dim small">${esc(a.detail)}</div>` : ""}
       ${a.status === "locked" ? `<div class="dim small">locked</div>` : ""}</div>
     ${btn}
-    ${many ? `<button class="small" data-a="map-next" aria-label="next destination">▶</button>` : ""}</div></div>`;
+    ${many ? `<button class="small" data-a="map-next" data-hk="ArrowRight ArrowDown" aria-label="next destination">▶</button>` : ""}</div></div>`;
 }
 function mapPanel(m) {
   if (!m || !m.art.length) return "";
@@ -847,7 +945,7 @@ function screenSetup(headerHtml) {
       <input type="text" id="mc-name" value="Wanderer" autocomplete="off">
       <div class="dim small" style="margin-top:10px">JOB</div>
       <div class="chips">${jobs}</div>
-      <div style="margin-top:14px"><button class="primary" data-a="start-run">Begin Run</button></div>
+      <div style="margin-top:14px"><button class="primary" data-a="start-run" data-hk="Enter">Begin Run${kh("Enter")}</button></div>
     </div>
     ${savesCard()}`;
 }
@@ -947,7 +1045,7 @@ function screenTown() {
     <div class="section" id="shop-section">SHOP</div>${shop}
     <div class="section">YOURS</div>${stashPanel({use: true, sell: true})}
     ${partyDetails()}
-    <div class="sticky-bottom"><button class="primary" data-a="leave-town">Leave Town</button></div>`;
+    <div class="sticky-bottom"><button class="primary" data-a="leave-town" data-hk="Escape">Leave Town${kh("Esc")}</button></div>`;
 }
 function screenZone() {
   if (S.dungeon) return screenDungeon();
@@ -1027,9 +1125,18 @@ function slotRow(p, d, key, label, skippable) {
       <button class="small ${editing ? "gold" : ""}" data-a="slot-edit" data-c="${esc(p.id)}" data-k="${key}">${editing ? "done" : "edit"}</button>
     </div>${editing ? slotEditor(p, d, key) : ""}</div>`;
 }
+/** The character whose command window takes the keys (Tab cycles). */
+function focusId() {
+  const alive = livingPlayers();
+  if (!alive.some(x => x.id === ui.focusC)) ui.focusC = alive[0]?.id || null;
+  return ui.focusC;
+}
 function decisionCard(p) {
   const d = ui.D[p.id];
   if (!d) return "";
+  const foc = p.id === focusId();
+  const hk = (k) => foc ? ` data-hk="${k}"` : "";
+  const hint = (k) => foc ? kh(k) : "";
   const ab = abilityOf(p, d.ability);
   const taunters = taunterIdsFor(p);
   const badges =
@@ -1041,10 +1148,11 @@ function decisionCard(p) {
     (taunters.length ? `<span class="badge frz">TAUNTED → ${esc(combatantName(taunters[0]))}</span>` : "");
   let body = "";
   if (d.mode !== "survive") {
-    let chips = p.abilities.map(a => {
+    let chips = p.abilities.map((a, i) => {
       const cd = a.cooldown_remaining > 0;
+      const n = i < 9 ? String(i + 1) : "";
       return `<button class="chip ${!d.useItem && d.ability === a.id ? "sel" : ""} ${cd ? "cd" : ""}"
-        ${cd ? "disabled" : ""} data-a="set-abil" data-c="${esc(p.id)}" data-id="${esc(a.id)}">${abilityChipLabel(a)}</button>`;
+        ${cd ? "disabled" : ""} data-a="set-abil" data-c="${esc(p.id)}" data-id="${esc(a.id)}"${n ? hk(n) : ""}>${abilityChipLabel(a)}${n ? hint(n) : ""}</button>`;
     }).join("");
     // Windup push (TUI parity): while charging, Wait is a primary choice
     if (p.charging) {
@@ -1053,7 +1161,7 @@ function decisionCard(p) {
     }
     // Taunt forces attacks onto the taunter — items would be wasted input
     const itemChip = (S.combat?.consumables || []).length && !taunters.length
-      ? `<button class="chip ${d.useItem ? "sel" : ""}" data-a="set-useitem" data-c="${esc(p.id)}">🧪 Item</button>` : "";
+      ? `<button class="chip ${d.useItem ? "sel" : ""}" data-a="set-useitem" data-c="${esc(p.id)}"${hk("i")}>🧪 Item${hint("I")}</button>` : "";
     body += `<div class="chips">${chips}${itemChip}</div>`;
     if (d.ability === "__wait__" && !d.useItem) {
       body += `<div class="dim small" style="margin-top:4px">Hold steady — the windup continues on its own.</div>`;
@@ -1089,8 +1197,8 @@ function decisionCard(p) {
     if (d.mode === "cheat") {
       body += `<div class="row" style="margin-top:10px"><span class="dim small grow">extra actions (AP)</span>
         <div class="stepper">
-          <button data-a="ap-dec" data-c="${esc(p.id)}">−</button><span>${d.ap}</span>
-          <button data-a="ap-inc" data-c="${esc(p.id)}">+</button>
+          <button data-a="ap-dec" data-c="${esc(p.id)}"${hk("-")}>−</button><span>${d.ap}</span>
+          <button data-a="ap-inc" data-c="${esc(p.id)}"${hk("+ =")}>+</button>
         </div></div>`;
       body += d.extras.map((_, i) => slotRow(p, d, "x" + i, "Extra " + (i + 1), false)).join("");
     }
@@ -1101,23 +1209,88 @@ function decisionCard(p) {
     body = `<div class="dim small" style="margin-top:8px">Braced: damage halved, +1 AP banked.</div>`;
   }
   const dh = dispHp(p);
-  return `<div class="card">
+  const seg = `<div class="seg">
+      <button class="${d.mode === "normal" ? "sel" : ""}" data-a="set-mode" data-c="${esc(p.id)}" data-id="normal"${hk("a")}>Act${hint("A")}</button>
+      <button class="${d.mode === "survive" ? "sel" : ""}" ${taunters.length || p.charging ? "disabled" : ""} data-a="set-mode" data-c="${esc(p.id)}" data-id="survive"${hk("s")}>Survive${hint("S")}</button>
+      <button class="${d.mode === "cheat" ? "sel" : ""}" ${p.ap > 0 && !p.charging ? "" : "disabled"} data-a="set-mode" data-c="${esc(p.id)}" data-id="cheat"${hk("c")}>Cheat${hint("C")}</button>
+    </div>`;
+  if (PLAY()) {
+    // desk/tube: a command window per character; the focused one takes keys
+    return `<div class="win cmd ${foc ? "focus" : ""}" data-cmd="${esc(p.id)}">
+      <span class="wt">${esc(p.name)}${foc ? " ◂" : ""}</span>
+      <div class="row"><div class="grow">${badges}</div>
+        <span class="small" data-hptext="${esc(p.id)}">${dh.hp}/${p.max_hp}</span></div>
+      ${hpbar(dh.hp, p.max_hp, p.id)}
+      ${p.charging ? `<div class="charge">⚡ ${esc(p.charging)}</div>` : ""}
+      ${p.statuses.length ? `<div class="status">${p.statuses.map(esc).join(" · ")}</div>` : ""}
+      ${seg}${body}
+    </div>`;
+  }
+  return `<div class="card" data-cmd="${esc(p.id)}">
     <div class="row"><div class="grow"><span class="name">${esc(p.name)}</span>${badges}</div>
       <span class="small" data-hptext="${esc(p.id)}">${dh.hp}/${p.max_hp}</span></div>
     ${hpbar(dh.hp, p.max_hp, p.id)}
     ${p.charging ? `<div class="charge">⚡ ${esc(p.charging)}</div>` : ""}
     ${p.statuses.length ? `<div class="status">${p.statuses.map(esc).join(" · ")}</div>` : ""}
-    <div class="seg">
-      <button class="${d.mode === "normal" ? "sel" : ""}" data-a="set-mode" data-c="${esc(p.id)}" data-id="normal">Act</button>
-      <button class="${d.mode === "survive" ? "sel" : ""}" ${taunters.length || p.charging ? "disabled" : ""} data-a="set-mode" data-c="${esc(p.id)}" data-id="survive">Survive</button>
-      <button class="${d.mode === "cheat" ? "sel" : ""}" ${p.ap > 0 && !p.charging ? "" : "disabled"} data-a="set-mode" data-c="${esc(p.id)}" data-id="cheat">Cheat</button>
-    </div>
+    ${seg}
     ${body}
+  </div>`;
+}
+/** Available stage box on desk/tube (the grid's left column, above the message window). */
+function playStageBox(msgH) {
+  const side = MODE === "tube" ? 330 : 370;
+  const w = window.innerWidth - side - 16 * 2 - 16 - 8;
+  const h = window.innerHeight - 40 - msgH - 18 - 14 - 8;
+  return {w: Math.max(160, w), h: Math.max(96, h)};
+}
+function enemyWindow(c) {
+  const rows = c.enemies.map(e => {
+    const d = dispHp(e);
+    return `<div class="enemy-row ${d.alive ? "" : "dead"}">
+      <span class="small">${esc(e.name)} <span class="dim">Lv${e.level}</span>
+        ${e.charging ? `<span class="charge">⚡ ${esc(e.charging)}</span>` : ""}</span>
+      <span class="small" data-hptext="${esc(e.id)}">${d.alive ? d.hp + "/" + e.max_hp : "✝"}</span>
+      ${d.alive ? hpbar(d.hp, e.max_hp, e.id) : ""}
+      ${e.statuses.length ? `<span class="status" style="grid-column:1/-1">${e.statuses.map(esc).join(" · ")}</span>` : ""}
+    </div>`;
+  }).join("");
+  return `<div class="win"><span class="wt">Enemies · round ${c.round_number + 1}</span>${rows}</div>`;
+}
+function screenCombatPlay() {
+  const c = S.combat;
+  const evs = ui.verbose ? (S.events || []) : (S.events_summary || []);
+  const opening = c.round_number === 0 && c.opening
+    ? `<div style="color:${c.opening === "ambush" ? "#ffb0b0" : "var(--gold)"};margin-bottom:4px">${c.opening === "ambush" ? "⚠" : "⚡"} ${esc(c.opening_text)}</div>` : "";
+  const keys = `<div class="keybar"><kbd>Tab</kbd> next ally · <kbd>1-9</kbd> ability · <kbd>A</kbd>/<kbd>S</kbd>/<kbd>C</kbd> act·survive·cheat · <kbd>←</kbd><kbd>→</kbd> target · <kbd>+</kbd><kbd>−</kbd> AP · <kbd>Enter</kbd> resolve</div>`;
+  const msg = `<div class="win play-msg"><span class="wt">Message</span>
+      ${opening}
+      <div class="log" id="log">${ui.pb ? "" : evs.map(evLine).join("")}</div>
+      ${!evs.length && !ui.pb && !opening ? keys : ""}
+    </div>`;
+  const actions = ui.pb
+    ? `<button class="primary" data-a="pb-skip" data-hk="space Enter">⏩ Skip${kh("Space")}</button>`
+    : `${c.auto_available && !ui.auto ? `<button class="gold" data-a="auto-start" data-hk="u">▶ Auto${kh("U")}</button>` : ""}
+       ${ui.auto ? `<button class="danger" data-a="auto-stop" data-hk="u">⏹ Stop${kh("U")}</button>` : ""}
+       <button class="primary" data-a="submit-round" data-hk="Enter" ${ui.auto ? "disabled" : ""}>⚔ Resolve${kh("Enter")}</button>`;
+  const flee = (c.escape_items || []).length && !ui.pb
+    ? `<div class="play-actions">${c.escape_items.map(it =>
+        confirmRow(`escape:${it.id}`, `🜁 Flee`, "dg-escape", `data-id="${esc(it.id)}"`, "Tear it — flee", "x")).join(" ")}</div>` : "";
+  return topbar() + `<div class="play">
+    <div class="play-stage">${battleStage(playStageBox(130))}</div>
+    ${msg}
+    <div class="play-side">
+      ${enemyWindow(c)}
+      ${livingPlayers().map(decisionCard).join("")}
+      <div class="play-actions">${actions}</div>
+      ${flee}
+      <div class="keybar" style="padding:0 4px">${keys}</div>
+    </div>
   </div>`;
 }
 function screenCombat() {
   const c = S.combat;
   if (!c) return topbar() + `<div class="card">No combat state.</div>`;
+  if (PLAY()) return screenCombatPlay();
   const evs = ui.verbose ? (S.events || []) : (S.events_summary || []);
   const log = (evs.length || ui.pb)
     ? `<div class="row" style="margin-top:10px"><span class="section grow" style="margin:0 2px">ROUND LOG</span>
@@ -1164,8 +1337,8 @@ function xpSummary(loot) {
 function screenLoot() {
   const loot = S.loot || {money: 0, items: []};
   const chips = loot.items.map((it, i) =>
-    `<button class="chip ${ui.lootSel.has(i) ? "sel" : ""}" data-a="toggle-loot" data-i="${i}"
-      title="${esc(itemDetail(it))}">${esc(it.name)} <span class="dim">${esc(it.type)}</span></button>`).join("");
+    `<button class="chip ${ui.lootSel.has(i) ? "sel" : ""}" data-a="toggle-loot" data-i="${i}"${i < 9 ? ` data-hk="${i + 1}"` : ""}
+      title="${esc(itemDetail(it))}">${esc(it.name)} <span class="dim">${esc(it.type)}</span>${i < 9 ? kh(i + 1) : ""}</button>`).join("");
   const free = S.party ? S.party.stash_limit - S.party.stash_used : 0;
   const overflow = loot.items.length && ui.lootSel.size > free;
   return topbar() + `
@@ -1179,7 +1352,7 @@ function screenLoot() {
     ${partyStrip()}
     ${stashPanel({})}
     <div class="sticky-bottom"><div class="row">
-      <button class="primary grow" data-a="loot-take">${loot.items.length ? `Take (${ui.lootSel.size})` : "Continue"}</button>
+      <button class="primary grow" data-a="loot-take" data-hk="Enter space">${loot.items.length ? `Take (${ui.lootSel.size})` : "Continue"}${kh("Enter")}</button>
     </div></div>`;
 }
 function screenRecruit() {
@@ -1188,8 +1361,8 @@ function screenRecruit() {
     return topbar() + `<div class="section">A WANDERER APPROACHES</div>
       <pre class="text">${esc(S.text)}</pre>
       <div class="sticky-bottom"><div class="row">
-        <button class="grow" data-a="recruit-no">Decline</button>
-        <button class="primary grow" data-a="recruit-yes">Recruit</button>
+        <button class="grow" data-a="recruit-no" data-hk="n">Decline${kh("N")}</button>
+        <button class="primary grow" data-a="recruit-yes" data-hk="y">Recruit${kh("Y")}</button>
       </div></div>`;
   }
   let detail = "";
@@ -1216,8 +1389,8 @@ function screenRecruit() {
     </div>
     ${r.party_full ? partyDetails() : ""}
     <div class="sticky-bottom"><div class="row">
-      <button class="grow" data-a="recruit-no">Decline</button>
-      <button class="primary grow" ${r.party_full ? "disabled" : ""} data-a="recruit-yes">Recruit</button>
+      <button class="grow" data-a="recruit-no" data-hk="n">Decline${kh("N")}</button>
+      <button class="primary grow" ${r.party_full ? "disabled" : ""} data-a="recruit-yes" data-hk="y">Recruit${kh("Y")}</button>
     </div></div>`;
 }
 function recapCard() {
@@ -1335,7 +1508,10 @@ function dgSetView(v) {
     DG.hist = [[v.player_x, v.player_y]];
     for (const e of v.entities) DG.ents[e.id] = {fx: e.x, fy: e.y, tx: e.x, ty: e.y, t0: now};
   } else {
-    if (v.trail && v.trail.length) {
+    // A trail animates only if it ends where the player stands — a stale
+    // one (an older payload) would walk the camera somewhere else
+    const tl = v.trail && v.trail.length ? v.trail[v.trail.length - 1] : null;
+    if (tl && tl[0] === v.player_x && tl[1] === v.player_y) {
       DG.anim = {pts: v.trail.map(p => [p[0], p[1]]), from: {...DG.disp}, t0: now};
       for (const p of v.trail) {
         const last = DG.hist[0];
@@ -1397,8 +1573,16 @@ function dgMount() {
   // Landscape (desktop, a CRT in oikos): the map column is as tall as the
   // window allows, so fit the square view to the height as well as the width
   const wide = window.matchMedia(DG_WIDE).matches;
-  const cssW = Math.min(slot.clientWidth || 340,
-    wide ? Math.max(200, window.innerHeight - slot.getBoundingClientRect().top - 12) : Infinity);
+  const stageBox = slot.closest(".play-stage");
+  let cssW;
+  if (stageBox) {
+    // desk/tube: the biggest square the stage holds (less the frame)
+    const r = stageBox.getBoundingClientRect();
+    cssW = Math.max(160, Math.min(r.width, r.height) - 8);
+  } else {
+    cssW = Math.min(slot.clientWidth || 340,
+      wide ? Math.max(200, window.innerHeight - slot.getBoundingClientRect().top - 12) : Infinity);
+  }
   const scale = Math.max(1, Math.floor((cssW * dpr) / (VW * TILE)));
   const w = VW * TILE * scale, h = VH * TILE * scale;
   if (DG.canvas.width !== w || DG.canvas.height !== h) {
@@ -1705,13 +1889,13 @@ function dgMsgHtml() {
 function dgActionsHtml() {
   const v = S.dungeon;
   const btns = [];
-  if (v.on_stairs) btns.push(`<button class="primary" data-a="dg-descend">▼ Descend</button>`);
-  if (v.on_exit) btns.push(`<button class="gold" data-a="leave-zone">⛩ Leave zone</button>`);
-  else if (v.can_retreat) btns.push(`<button class="small" data-a="leave-zone">${v.on_entry ? "⇧ Walk out" : "← Leave via stairs"}</button>`);
+  if (v.on_stairs) btns.push(`<button class="primary" data-a="dg-descend" data-hk="Enter">▼ Descend${kh("Enter")}</button>`);
+  if (v.on_exit) btns.push(`<button class="gold" data-a="leave-zone" data-hk="Enter l">⛩ Leave zone${kh("Enter")}</button>`);
+  else if (v.can_retreat) btns.push(`<button class="small" data-a="leave-zone" data-hk="${v.on_stairs ? "l" : "Enter l"}">${v.on_entry ? "⇧ Walk out" : "← Leave via stairs"}${kh(v.on_stairs ? "L" : "Enter")}</button>`);
   else btns.push(`<div class="dim small" style="text-align:center;padding:4px 2px">Walk back to ⇧ or ▼ to leave</div>`);
   for (const it of v.escape_items || []) {
     btns.push(confirmRow(`escape:${it.id}`, `🜁 ${esc(it.name)}${v.escape_count > 1 ? " ×" + v.escape_count : ""}`,
-      "dg-escape", `data-id="${esc(it.id)}"`, "Tear it — leave now"));
+      "dg-escape", `data-id="${esc(it.id)}"`, "Tear it — leave now", "x"));
   }
   return btns.join("");
 }
@@ -1722,11 +1906,26 @@ function screenDungeon() {
   const pad = [["NW", "↖"], ["N", "↑"], ["NE", "↗"], ["W", "←"], ["wait", "⏳"],
                ["E", "→"], ["SW", "↙"], ["S", "↓"], ["SE", "↘"]]
     .map(([d, g]) => `<button data-dir="${d}" class="${d === "wait" ? "wait" : ""}" aria-label="${d}">${g}</button>`).join("");
+  const viewBtns = `<button class="dg-mm-toggle ${DG.minimap ? "on" : ""}" data-a="dg-minimap" data-hk="m" aria-label="Minimap">▦</button><button class="dg-mm-toggle dg-zoom" data-a="dg-zoom" data-hk="+ = -" aria-label="Zoom">🔍<span style="font-size:9px">${VW}</span></button>`;
+  if (PLAY()) {
+    return topbar() + `<div class="play play-floor">
+      <div class="play-stage"><div class="dg-view" id="dgslot">${viewBtns}</div></div>
+      <div class="win play-msg"><span class="wt">Message</span><div class="dg-msg" id="dg-msg" style="margin:0">${dgMsgHtml()}</div>
+        <div class="keybar"><kbd>←↑→↓</kbd> / <kbd>WASD</kbd> / numpad move · <kbd>.</kbd> wait · <kbd>Enter</kbd> stairs · <kbd>M</kbd> map · <kbd>+</kbd> zoom · click a tile to walk</div></div>
+      <div class="play-side">
+        <div class="win"><span class="wt">Location</span><div class="dg-hud" id="dg-hud" style="margin:0">${dgHudHtml()}</div></div>
+        <div class="win"><span class="wt">Command</span>
+          <div class="dg-controls" style="margin-top:0"><div class="dg-actions" id="dg-actions">${dgActionsHtml()}</div>
+          <div class="dg-pad">${pad}</div></div></div>
+        <div class="win"><span class="wt">Party</span><div id="dg-below">${dgBelowHtml()}</div></div>
+      </div>
+    </div>`;
+  }
   return topbar() + `<div class="dg-grid">
     <div class="dg-hud" id="dg-hud">${dgHudHtml()}</div>
     <div class="dg-msg" id="dg-msg">${dgMsgHtml()}</div>
     <div class="dg-keys dim small">arrows / WASD / numpad to move · <kbd>.</kbd> wait · <kbd>&gt;</kbd> descend · tap or click a tile to walk there</div>
-    <div class="dg-view" id="dgslot"><button class="dg-mm-toggle ${DG.minimap ? "on" : ""}" data-a="dg-minimap" aria-label="Minimap">▦</button><button class="dg-mm-toggle dg-zoom" data-a="dg-zoom" aria-label="Zoom">🔍<span style="font-size:9px">${VW}</span></button></div>
+    <div class="dg-view" id="dgslot">${viewBtns}</div>
     <div class="dg-controls">
       <div class="dg-actions" id="dg-actions">${dgActionsHtml()}</div>
       <div class="dg-pad">${pad}</div>
@@ -1751,25 +1950,30 @@ function sprDiv(f, scale, extraStyle) {
     background-size:${img.naturalWidth * scale}px ${img.naturalHeight * scale}px;
     background-position:-${f.x * scale}px -${f.y * scale}px;${extraStyle || ""}"></div>`;
 }
-function battleStage() {
+function battleStage(box) {
   dgLoadAtlas();
   const c = S.combat;
   if (!c || DG.atlasState !== "ready") return "";
-  // The stage IS the backdrop frame, scaled to the app width (5:3)
+  // The stage IS the backdrop frame, scaled to the app width (5:3) — or,
+  // on desk/tube, to the largest WHOLE multiple that fits the stage box,
+  // so the backdrop and the slimes share one pixel size
   const bg = frame(`bg_${c.backdrop || "shrine_path"}`) || frame("bg_shrine_path");
   const appW = Math.max(200, (document.getElementById("app")?.clientWidth || 360) - 4);
+  const boxK = box && bg ? Math.max(1, Math.floor(Math.min(box.w / bg.w, box.h / bg.h))) : 0;
   let bgStyle = "";
   if (bg && DG.sheets[bg.sheet]) {
     const img = DG.sheets[bg.sheet];
-    const k = appW / bg.w;
-    bgStyle = `height:${Math.round(bg.h * k)}px;
+    const k = boxK || appW / bg.w;
+    bgStyle = (boxK ? `width:${bg.w * k}px;` : "") + `height:${Math.round(bg.h * k)}px;
       background-image:url('sprites/${esc(DG.atlas.sheets[bg.sheet])}');
       background-size:${img.naturalWidth * k}px ${img.naturalHeight * k}px;
       background-position:-${bg.x * k}px -${bg.y * k}px;
       background-repeat:no-repeat;`;
   }
   const n = c.enemies.length;
-  const scale = n >= 4 ? 2 : 3;
+  let scale = n >= 4 ? 2 : 3;
+  // desk/tube: the slimes match the backdrop's pixels, as long as they fit
+  if (boxK) scale = Math.max(2, Math.min(boxK, Math.floor((bg.w * boxK) / (n * 40))));
   const foes = c.enemies.map(e => {
     const f = firstFrame(`battle_${e.sprite}_0`, "battle_default_0");
     if (!f) return "";
@@ -1782,6 +1986,56 @@ function battleStage() {
   }).join("");
   return `<div class="stage" style="${bgStyle}"><div class="foes">${foes}</div></div>`;
 }
+
+// ---------- hotkeys ----------
+// Any visible, enabled element with a matching data-hk is clicked: the
+// keys drive exactly the buttons a mouse would. Combat adds Tab (which
+// character's window takes the keys) and ←/→ (cycle that window's target).
+function hkName(ev) {
+  if (ev.key === " ") return "space";
+  return ev.key.length === 1 ? ev.key.toLowerCase() : ev.key;
+}
+function combatKey(k, ev) {
+  if (!S || S.phase !== "COMBAT" || ui.pb) return false;
+  const alive = livingPlayers();
+  if (k === "Tab") {
+    if (alive.length > 1) {
+      const i = Math.max(0, alive.findIndex(x => x.id === focusId()));
+      ui.focusC = alive[(i + (ev.shiftKey ? alive.length - 1 : 1)) % alive.length].id;
+      render();
+    }
+    return true;
+  }
+  if (k === "ArrowLeft" || k === "ArrowRight") {
+    const card = document.querySelector(`[data-cmd="${CSS.escape(focusId() || "")}"]`);
+    const tg = card ? [...card.querySelectorAll('[data-a="set-tgt"], [data-a="set-itemtgt"]')] : [];
+    if (tg.length) {
+      let i = tg.findIndex(b => b.classList.contains("sel"));
+      i = (i + (k === "ArrowRight" ? 1 : tg.length - 1) + tg.length) % tg.length;
+      tg[i].click();
+    }
+    return true;
+  }
+  return false;
+}
+document.addEventListener("keydown", (ev) => {
+  if (!S || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  const tag = ev.target.tagName;
+  const k = hkName(ev);
+  // typing a name: only Enter (begin the run) gets through
+  if ((tag === "INPUT" || tag === "TEXTAREA") && k !== "Enter") return;
+  if (combatKey(k, ev)) { ev.preventDefault(); return; }
+  const el = [...document.querySelectorAll("[data-hk]")].find(e =>
+    e.dataset.hk.split(" ").includes(k) && !e.disabled && e.offsetParent !== null);
+  if (el) { ev.preventDefault(); el.click(); }
+});
+// Clicking anywhere in a character's command window gives it the keys
+document.addEventListener("click", (ev) => {
+  const box = ev.target.closest && ev.target.closest("[data-cmd]");
+  if (!box || box.dataset.cmd === ui.focusC) return;
+  ui.focusC = box.dataset.cmd;
+  if (!ev.target.closest("[data-a]")) render();
+}, true);
 
 function render() {
   if (!S) return;
@@ -1805,6 +2059,8 @@ function render() {
     case "VICTORY": html = screenVictory(); break;
     default: html = topbar() + `<pre class="text">${esc(S.text)}</pre>`;
   }
+  const playScreen = PLAY() && (S.phase === "COMBAT" || (S.phase === "IN_ZONE" && S.dungeon));
+  app.className = playScreen ? "scr-play" : "scr-generic";
   app.innerHTML = html;
   const nameEl2 = document.getElementById("mc-name");
   if (nameEl2 && savedName != null) nameEl2.value = savedName;

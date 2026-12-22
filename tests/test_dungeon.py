@@ -992,3 +992,25 @@ def test_unknown_theme_fails_validation(game_data: GameData) -> None:
     zones["zone_03"] = zones["zone_03"].model_copy(update={"dungeon_theme": "nope"})
     gd = game_data.model_copy(update={"zones": zones})
     assert any("nope" in e for e in gd.validate_cross_references())
+
+
+def test_walk_trail_does_not_outlive_its_step(dsession: GameSession) -> None:
+    """A trail animates one step: a new run or a new zone visit starts with none.
+
+    A stale trail made the client walk the camera along the previous run's
+    last step, parking the view away from the hero on a fresh floor.
+    """
+    s = dsession
+    s.enter_zone("zone_01")
+    for d in ("S", "E", "W", "N", "SE", "SW", "NE", "NW"):
+        try:
+            s.move(d)
+        except AgentError:
+            continue
+        if s.last_trail:
+            break
+    assert s.last_trail, "never managed a step to make a trail"
+    s.new_run("Hero", "einherjar", seed=7)
+    assert s.last_trail == []
+    s.enter_zone("zone_01")
+    assert s.last_trail == []

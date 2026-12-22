@@ -327,6 +327,8 @@ class GameSession:
         self.game_loop = GameLoop(game_data=self.game_data, rng=rng)
         run_id = f"agent_{self.seed}"
         self.run = self.game_loop.new_run(run_id, name, job_id)
+        self._last_step = None
+        self._last_trail = []  # nothing of the last run animates into this one
 
         self.phase = Phase.ZONE_SELECT
 
@@ -428,6 +430,7 @@ class GameSession:
 
         self.phase = Phase.IN_ZONE
         self._last_step = None
+        self._last_trail = []  # the trail animates one step, once
         self._autosave()
         return self._zone_view_text()
 
@@ -660,6 +663,7 @@ class GameSession:
             raise AgentError(str(e)) from e
         self.run = gl.leave_zone(run)
         self._last_step = None
+        self._last_trail = []  # the trail animates one step, once
         self.phase = Phase.ZONE_SELECT
         self._autosave()
         zones = gl.get_available_zones(self.run)
@@ -677,6 +681,7 @@ class GameSession:
         except DungeonError as e:
             raise AgentError(str(e)) from e
         self._last_step = None
+        self._last_trail = []  # the trail animates one step, once
         self._autosave()
         return self._zone_view_text()
 
@@ -1301,6 +1306,7 @@ class GameSession:
 
         self.phase = Phase.IN_ZONE
         self._last_step = self._chain_warning()
+        self._last_trail = []  # the trail animates one step, once
         return self._zone_view_text()
 
     def _chain_warning(self) -> StepResult | None:
@@ -1427,6 +1433,7 @@ class GameSession:
         self._current_candidate = None
         self.phase = Phase.IN_ZONE
         self._last_step = self._chain_warning()
+        self._last_trail = []  # the trail animates one step, once
         return result + self._zone_view_text()
 
     # ------------------------------------------------------------------
@@ -1915,6 +1922,7 @@ class GameSession:
         self._round_events = []
         self._engaged_entity_ids = []  # the pack is still on the map
         self._last_step = None
+        self._last_trail = []  # the trail animates one step, once
         if (
             self.dungeon_mode
             and self.phase == Phase.IN_ZONE
