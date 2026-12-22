@@ -1238,9 +1238,12 @@ function decisionCard(p) {
 }
 /** Available stage box on desk/tube (the grid's left column, above the message window). */
 function playStageBox(msgH) {
-  const side = MODE === "tube" ? 330 : 370;
-  const w = window.innerWidth - side - 16 * 2 - 16 - 8;
-  const h = window.innerHeight - 40 - msgH - 18 - 14 - 8;
+  // Mirrors the .play grid CSS (side column, padding, gaps) + the 3px frame
+  const tube = MODE === "tube";
+  const side = tube ? 330 : 370, padX = tube ? 12 : 16, gapX = tube ? 12 : 16;
+  const top = tube ? 36 : 40, gapY = tube ? 14 : 18, padY = tube ? 12 : 18;
+  const w = window.innerWidth - side - padX * 2 - gapX - 6;
+  const h = window.innerHeight - top - msgH - gapY - padY - 6;
   return {w: Math.max(160, w), h: Math.max(96, h)};
 }
 function enemyWindow(c) {
@@ -1276,7 +1279,7 @@ function screenCombatPlay() {
     ? `<div class="play-actions">${c.escape_items.map(it =>
         confirmRow(`escape:${it.id}`, `🜁 Flee`, "dg-escape", `data-id="${esc(it.id)}"`, "Tear it — flee", "x")).join(" ")}</div>` : "";
   return topbar() + `<div class="play">
-    <div class="play-stage">${battleStage(playStageBox(130))}</div>
+    <div class="play-stage">${battleStage(playStageBox(Math.round(window.innerHeight * 0.26) + 8))}</div>
     ${msg}
     <div class="play-side">
       ${enemyWindow(c)}
