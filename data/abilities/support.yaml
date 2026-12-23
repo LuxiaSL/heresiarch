@@ -7,7 +7,8 @@
   cooldown: 0
   is_innate: false
   description: "Reveals enemy action weights for the next turn. Partial action (doesn't consume full turn)."
-  effects: []
+  effects:
+    - reveals_enemy_intents: true
 
 - id: bestow_split
   name: Bestow Split

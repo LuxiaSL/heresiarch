@@ -638,6 +638,18 @@ class EffectPipelineMixin:
         if ctx.effect.grants_surviving:
             ctx.actor.is_surviving = True
 
+        # Foresight: reveal the target's next-turn intent (information only).
+        # Only a player revealing an enemy means anything to the UI; the
+        # list is cleared at the start of the next round (process_round).
+        if (
+            ctx.effect.reveals_enemy_intents
+            and ctx.actor.is_player
+            and not ctx.target.is_player
+            and ctx.target.is_alive
+            and ctx.target.id not in ctx.state.foresight_revealed
+        ):
+            ctx.state.foresight_revealed.append(ctx.target.id)
+
         # Gold steal (Pilfer etc.)
         if (ctx.effect.gold_steal_flat > 0 or ctx.effect.gold_steal_per_level > 0) and ctx.target.is_alive:
             steal_amount = ctx.effect.gold_steal_flat + int(ctx.effect.gold_steal_per_level * ctx.actor.level)

@@ -99,6 +99,8 @@ def lookup_ability_view(ability_id: str, game_data: GameData) -> str:
             parts.append(f"Pierce: {effect.pierce_percent:.0%}")
         if effect.gold_steal_flat > 0:
             parts.append(f"Gold steal: {effect.gold_steal_flat}")
+        if effect.reveals_enemy_intents:
+            parts.append("Reveals enemy intents for the next round")
 
         lines.append(f"  Effect{quality_str}: {' | '.join(parts)}")
 

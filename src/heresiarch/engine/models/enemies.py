@@ -30,6 +30,18 @@ class ActionWeight(BaseModel):
     use_first: bool = False  # always pick this ability when off cooldown (AI selection, not turn order)
 
 
+class IntentOption(BaseModel):
+    """One possible action an enemy may take on its next turn (Foresight).
+
+    Derived, read-only view of the AI's action table: never stored on
+    combat state, never consumed by the engine.
+    """
+
+    ability_id: str
+    probability: float  # 0..1; an enemy's options sum to 1.0
+    charging: bool = False  # mid-windup: this turn ticks/releases the charge
+
+
 class ActionCondition(BaseModel):
     """A conditional modifier to action weights.
 

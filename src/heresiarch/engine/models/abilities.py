@@ -93,6 +93,10 @@ class AbilityEffect(BaseModel):
     ap_refund: int = 0             # Refund this many AP on trigger (e.g., momentum)
     ap_gain: int = 0               # Grant this many AP to the actor (capped at bank max)
     grants_surviving: bool = False  # Set actor's surviving stance (halves incoming damage)
+    # Foresight: reveal the target enemy's next-turn action probabilities.
+    # Information only: writes the target id into CombatState.foresight_revealed
+    # (cleared at the start of the next round). No damage, stats or AP.
+    reveals_enemy_intents: bool = False
 
     # Regen: heal this % of missing HP per trigger (ON_TURN_START)
     regen_missing_hp_percent: float = 0.0

@@ -89,6 +89,8 @@
   details summary { cursor: pointer; color: var(--dim); font-size: 13px; padding: 6px 0; }
   .charge { color: var(--yellow); font-size: 12px; }
   .status { color: var(--blue); font-size: 11px; }
+  .intent { color: #c9b8ff; font-size: 11px; line-height: 1.35; }
+  .intent b { font-weight: 600; color: #e4dbff; }
   .section { color: var(--dim); font-size: 11px; letter-spacing: 2px; margin: 14px 2px 4px; }
   .stepper { display: flex; align-items: center; gap: 10px; }
   .stepper button { min-width: 44px; }
@@ -1063,6 +1065,15 @@ function screenZone() {
     ${stashPanel({use: true})} ${partyDetails()}
     <div class="sticky-bottom"><button style="width:100%" data-a="leave-zone">← Leave Zone</button></div>`;
 }
+// Foresight: "👁 Bite 60% · Splash 40%" under a revealed enemy's name.
+// The intent list is empty unless the engine revealed this enemy.
+function intentLine(e, style) {
+  const opts = (e && e.is_alive !== false && e.intent) || [];
+  if (!opts.length) return "";
+  const parts = opts.map(o =>
+    `${esc(o.name)}${o.charging ? " ⚡" : ""} <b>${o.pct}%</b>`).join(" · ");
+  return `<div class="intent"${style ? ` style="${style}"` : ""} title="Foresight: next-turn odds">👁 ${parts}</div>`;
+}
 function enemyCards() {
   return (S.combat?.enemies || []).map(e => {
     const d = dispHp(e);
@@ -1071,6 +1082,7 @@ function enemyCards() {
       <div class="row"><div class="grow"><span class="name small">${esc(e.name)}</span>
         <span class="dim">Lv${e.level}</span></div>
         <span class="small" data-hptext="${esc(e.id)}">${d.alive ? d.hp + "/" + e.max_hp : "✝"}</span></div>
+      ${d.alive ? intentLine(e) : ""}
       ${d.alive ? hpbar(d.hp, e.max_hp, e.id) : ""}
       ${e.charging ? `<div class="charge">⚡ ${esc(e.charging)}</div>` : ""}
       ${e.statuses.length ? `<div class="status">${e.statuses.map(esc).join(" · ")}</div>` : ""}
@@ -1254,6 +1266,7 @@ function enemyWindow(c) {
       <span class="small">${esc(e.name)} <span class="dim">Lv${e.level}</span>
         ${e.charging ? `<span class="charge">⚡ ${esc(e.charging)}</span>` : ""}</span>
       <span class="small" data-hptext="${esc(e.id)}">${d.alive ? d.hp + "/" + e.max_hp : "✝"}</span>
+      ${d.alive ? intentLine(e, "grid-column:1/-1") : ""}
       ${d.alive ? hpbar(d.hp, e.max_hp, e.id) : ""}
       ${e.statuses.length ? `<span class="status" style="grid-column:1/-1">${e.statuses.map(esc).join(" · ")}</span>` : ""}
     </div>`;
