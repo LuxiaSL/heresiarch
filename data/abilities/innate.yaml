@@ -16,7 +16,7 @@
   target: SELF
   trigger: ON_CONSECUTIVE_ATTACK
   is_innate: true
-  description: "Each consecutive attack action in the same round deals +15% more damage (stacks multiplicatively)."
+  description: "Hits build a frenzy chain: the first hit is normal, each one after deals 1.5x the last (x1.5, x2.25, x3.38...). A round without damage breaks the chain, but your best multiplier stays for the rest of the fight."
   effects:
     - surge_stack_bonus: 0.15
 
