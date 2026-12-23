@@ -368,15 +368,13 @@ class MacroSolver:
             )
 
             # Build enemy template maps
-            enemy_templates: dict[str, EnemyTemplate] = {}
+            # Every template: split/summoned enemies need their AI tables
+            # (the engine skips turns for templates missing from the lookup)
+            enemy_templates: dict[str, EnemyTemplate] = dict(self.game_data.enemies)
             enemy_combatant_templates: dict[str, str] = {}
             for i, c in enumerate(state.enemy_combatants):
                 if i < len(enemies):
-                    tmpl_id = enemies[i].template_id
-                    enemy_combatant_templates[c.id] = tmpl_id
-                    tmpl = self.game_data.enemies.get(tmpl_id)
-                    if tmpl:
-                        enemy_templates[tmpl_id] = tmpl
+                    enemy_combatant_templates[c.id] = enemies[i].template_id
 
             solver.set_context(
                 stash=list(run.party.stash),

@@ -888,11 +888,10 @@ class GameSession:
         combat: CombatState,
     ) -> str:
         """Process one combat round: engine call, bookkeeping, resolution."""
-        # Build enemy template lookup for AI
-        enemy_templates = {}
-        for enemy in self._current_enemies:
-            if enemy.template_id in self.game_data.enemies:
-                enemy_templates[enemy.template_id] = self.game_data.enemies[enemy.template_id]
+        # Every template, not just the opening roster: enemies that appear
+        # mid-fight (mitosis splits, summons) need their AI tables too, or
+        # the engine silently skips their turns.
+        enemy_templates = self.game_data.enemies
 
         # Snapshot pre-round events count to extract this round's events
         pre_event_count = len(combat.log)

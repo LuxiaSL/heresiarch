@@ -810,11 +810,9 @@ def _run_encounter(
         if i < len(enemies):
             enemy_combatant_templates[c.id] = enemies[i].template_id
 
-    enemy_templates: dict[str, EnemyTemplate] = {}
-    for enemy in enemies:
-        tmpl = ctx.game_data.enemies.get(enemy.template_id)
-        if tmpl:
-            enemy_templates[enemy.template_id] = tmpl
+    # Every template: split/summoned enemies act only if their AI table is
+    # in the lookup (the engine skips unknown templates' turns).
+    enemy_templates: dict[str, EnemyTemplate] = dict(ctx.game_data.enemies)
 
     # Give the combat policy per-encounter context if it supports it
     # (CombatSolver needs stash + enemy_templates for forward simulation).
