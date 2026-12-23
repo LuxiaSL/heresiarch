@@ -302,6 +302,8 @@ palettes:
     4: ver3
     5: ver4
     m: ink
+    b: sky2             # the absorbed blade, seen through the jelly
+    c: sky3
   slime_swime:
     extends: slime
     2: blue2
