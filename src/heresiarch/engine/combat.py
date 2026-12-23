@@ -147,6 +147,10 @@ class CombatEngine(EffectPipelineMixin):
         """
         state.round_number += 1
         state.consumed_items.clear()
+        # Foresight reveals last exactly one decision window: cast in round
+        # N, read while choosing round N+1's actions, gone once N+1 runs
+        # (a fresh cast this round re-reveals for the next window).
+        state.foresight_revealed.clear()
         state.log.append(
             CombatEvent(
                 event_type=CombatEventType.ROUND_START,

@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 
+from heresiarch.engine.ai import revealed_intents
 from heresiarch.engine.data_loader import GameData
 from heresiarch.engine.formulas import (
     calculate_speed_bonus,
@@ -30,6 +31,7 @@ from heresiarch.engine.models.combat_state import (
     CombatState,
     CombatantState,
 )
+from heresiarch.engine.models.enemies import IntentOption
 from heresiarch.engine.models.items import Item, ScalingType
 from heresiarch.engine.models.jobs import CharacterInstance, JobTemplate
 from heresiarch.engine.models.loot import LootResult
@@ -208,6 +210,15 @@ def summarize_zone_select(
 # ---------------------------------------------------------------------------
 
 
+def format_intent(options: list[IntentOption]) -> str:
+    """'basic_attack 60% · splash 40%' (charging windups are tagged)."""
+    parts: list[str] = []
+    for o in options:
+        tag = " (charging)" if o.charging else ""
+        parts.append(f"{o.ability_id}{tag} {round(o.probability * 100)}%")
+    return " · ".join(parts)
+
+
 def summarize_combat(
     combat: CombatState,
     run: RunState,
@@ -302,6 +313,10 @@ def summarize_combat(
     lines.append("")
 
     # Enemies
+    try:
+        intents = revealed_intents(combat, game_data.enemies, game_data.abilities)
+    except Exception:  # noqa: BLE001 — a display aid must never break the view
+        intents = {}
     lines.append("ENEMIES:")
     for c in combat.enemy_combatants:
         if not c.is_alive:
@@ -312,6 +327,8 @@ def summarize_combat(
             f"STR:{c.effective_stats.STR} MAG:{c.effective_stats.MAG} "
             f"DEF:{c.effective_stats.DEF} RES:{c.effective_stats.RES} SPD:{c.effective_stats.SPD}"
         )
+        if c.id in intents:
+            lines.append(f"    Intent (Foresight): {format_intent(intents[c.id])}")
         if c.active_statuses:
             status_parts = [
                 f"{s.name} ({s.rounds_remaining}t)" for s in c.active_statuses

@@ -11,7 +11,13 @@ from heresiarch.engine.models.combat_state import (
     CombatantState,
     CombatState,
 )
-from heresiarch.engine.models.enemies import ActionCondition, ActionWeight, EnemyTemplate, RepeatMode
+from heresiarch.engine.models.enemies import (
+    ActionCondition,
+    ActionWeight,
+    EnemyTemplate,
+    IntentOption,
+    RepeatMode,
+)
 from heresiarch.engine.models.stats import StatType
 
 
@@ -40,37 +46,18 @@ class EnemyAI:
         6. Select targets based on ability + preference
         """
         # Taunted: must use a damaging ability targeting a taunter
-        if enemy.taunted_by:
-            living_taunters = [
-                tid for tid in enemy.taunted_by
-                if (t := combat_state.get_combatant(tid)) is not None and t.is_alive
-            ]
-            if living_taunters:
-                damage_abilities = [
-                    aid for aid in enemy.ability_ids
-                    if aid in ability_registry
-                    and any(e.base_damage > 0 for e in ability_registry[aid].effects)
-                    and ability_registry[aid].target in (
-                        TargetType.SINGLE_ENEMY, TargetType.ALL_ENEMIES,
-                    )
-                    and enemy.cooldowns.get(aid, 0) == 0
-                ]
-                ability_id = self.rng.choice(damage_abilities) if damage_abilities else "basic_attack"
-                ability = ability_registry.get(ability_id)
-                if ability and ability.target == TargetType.ALL_ENEMIES:
-                    return ability_id, [p.id for p in combat_state.living_players]
-                return ability_id, [self.rng.choice(living_taunters)]
+        taunt = self._taunt_constraint(enemy, combat_state, ability_registry)
+        if taunt is not None:
+            living_taunters, damage_abilities = taunt
+            ability_id = self.rng.choice(damage_abilities) if damage_abilities else "basic_attack"
+            ability = ability_registry.get(ability_id)
+            if ability and ability.target == TargetType.ALL_ENEMIES:
+                return ability_id, [p.id for p in combat_state.living_players]
+            return ability_id, [self.rng.choice(living_taunters)]
 
-        table = enemy_template.action_table
-
-        active_weights = list(table.base_weights)
-
-        for condition in table.conditions:
-            if self.evaluate_condition(condition, enemy, combat_state):
-                active_weights = list(condition.weight_overrides)
-
-        active_weights = self._filter_cooldowns(active_weights, enemy)
-        active_weights = self._apply_history_modifiers(active_weights, enemy, combat_state)
+        active_weights = self._resolve_weights(
+            enemy, enemy_template, combat_state, combat_state.round_number,
+        )
 
         if not active_weights:
             return "basic_attack", self.select_target(
@@ -88,6 +75,122 @@ class EnemyAI:
         targets = self.select_target(enemy_template, combat_state, ability)
 
         return ability_id, targets
+
+    def _taunt_constraint(
+        self,
+        enemy: CombatantState,
+        combat_state: CombatState,
+        ability_registry: dict[str, Ability],
+    ) -> tuple[list[str], list[str]] | None:
+        """If taunted by a living taunter: (living_taunters, damage_abilities).
+
+        Returns None when the enemy is not under an active taunt. An empty
+        damage_abilities list means the enemy falls back to basic_attack.
+        No RNG is consumed here.
+        """
+        if not enemy.taunted_by:
+            return None
+        living_taunters = [
+            tid for tid in enemy.taunted_by
+            if (t := combat_state.get_combatant(tid)) is not None and t.is_alive
+        ]
+        if not living_taunters:
+            return None
+        damage_abilities = [
+            aid for aid in enemy.ability_ids
+            if aid in ability_registry
+            and any(e.base_damage > 0 for e in ability_registry[aid].effects)
+            and ability_registry[aid].target in (
+                TargetType.SINGLE_ENEMY, TargetType.ALL_ENEMIES,
+            )
+            and enemy.cooldowns.get(aid, 0) == 0
+        ]
+        return living_taunters, damage_abilities
+
+    def _resolve_weights(
+        self,
+        enemy: CombatantState,
+        enemy_template: EnemyTemplate,
+        combat_state: CombatState,
+        round_number: int,
+    ) -> list[ActionWeight]:
+        """Condition overrides → cooldown filter → history modifiers.
+
+        Pure: no RNG consumed. ``round_number`` is the round the roll
+        happens in (recency bonuses count rounds since last use).
+        """
+        table = enemy_template.action_table
+        active_weights = list(table.base_weights)
+        for condition in table.conditions:
+            if self.evaluate_condition(condition, enemy, combat_state):
+                active_weights = list(condition.weight_overrides)
+        active_weights = self._filter_cooldowns(active_weights, enemy)
+        return self._apply_history_modifiers(
+            active_weights, enemy, combat_state, round_number=round_number,
+        )
+
+    def action_distribution(
+        self,
+        enemy: CombatantState,
+        enemy_template: EnemyTemplate,
+        combat_state: CombatState,
+        ability_registry: dict[str, Ability],
+        round_number: int | None = None,
+    ) -> list[IntentOption]:
+        """Probabilities of each action this enemy could pick on its next turn.
+
+        Mirrors select_action exactly (taunt → conditions → cooldowns →
+        history → use_first → weighted roll) but returns the distribution
+        instead of rolling it: NO RNG is consumed, nothing is mutated.
+
+        ``round_number`` defaults to ``combat_state.round_number + 1``:
+        called between rounds (the player's decision window), the next
+        roll happens in the next round's pre-roll. Conditions are
+        evaluated against the state as it is now, so effects that tick
+        at the next round start (a status expiring) are not foreseen.
+        """
+        if not enemy.is_alive:
+            return []
+
+        # Mid-windup: the next turn ticks or releases the charge — certain.
+        if enemy.charge_turns_remaining > 0 and enemy.charging_ability_id:
+            return [IntentOption(
+                ability_id=enemy.charging_ability_id, probability=1.0, charging=True,
+            )]
+
+        # Already rolled (pre-rolled this round, not yet consumed): certain.
+        if enemy.pending_action is not None:
+            return [IntentOption(
+                ability_id=enemy.pending_action.ability_id, probability=1.0,
+            )]
+
+        taunt = self._taunt_constraint(enemy, combat_state, ability_registry)
+        if taunt is not None:
+            _, damage_abilities = taunt
+            if not damage_abilities:
+                return [IntentOption(ability_id="basic_attack", probability=1.0)]
+            # rng.choice is uniform over the list (duplicates weigh double)
+            share = 1.0 / len(damage_abilities)
+            return _merge_options(
+                [(aid, share) for aid in damage_abilities],
+            )
+
+        rnd = combat_state.round_number + 1 if round_number is None else round_number
+        active_weights = self._resolve_weights(enemy, enemy_template, combat_state, rnd)
+
+        if not active_weights:
+            return [IntentOption(ability_id="basic_attack", probability=1.0)]
+
+        use_first = [w for w in active_weights if w.use_first]
+        if use_first:
+            return [IntentOption(ability_id=use_first[0].ability_id, probability=1.0)]
+
+        total = sum(w.weight for w in active_weights)
+        if total <= 0:
+            return [IntentOption(ability_id=active_weights[0].ability_id, probability=1.0)]
+        return _merge_options(
+            [(w.ability_id, w.weight / total) for w in active_weights],
+        )
 
     def evaluate_condition(
         self,
@@ -305,15 +408,17 @@ class EnemyAI:
         ability_id: str,
         actor_id: str,
         combat_state: CombatState,
+        round_number: int | None = None,
     ) -> int:
         """Count rounds since the actor last used this ability. -1 if never used."""
+        now = combat_state.round_number if round_number is None else round_number
         for event in reversed(combat_state.log):
             if event.actor_id != actor_id:
                 continue
             if event.event_type not in (CombatEventType.ACTION_DECLARED, CombatEventType.BONUS_ACTION):
                 continue
             if event.ability_id == ability_id:
-                return max(0, combat_state.round_number - event.round_number)
+                return max(0, now - event.round_number)
         return -1
 
     def _apply_history_modifiers(
@@ -321,6 +426,7 @@ class EnemyAI:
         weights: list[ActionWeight],
         enemy: CombatantState,
         combat_state: CombatState,
+        round_number: int | None = None,
     ) -> list[ActionWeight]:
         """Apply repeat_penalty decay and recency_bonus growth to weights."""
         adjusted: list[ActionWeight] = []
@@ -335,7 +441,9 @@ class EnemyAI:
 
             # Recency bonus: grow weight based on rounds since last use
             if w.recency_bonus > 0:
-                rounds_ago = self._rounds_since_last_use(w.ability_id, enemy.id, combat_state)
+                rounds_ago = self._rounds_since_last_use(
+                    w.ability_id, enemy.id, combat_state, round_number=round_number,
+                )
                 if rounds_ago > 0:  # -1 (never used) doesn't boost
                     effective_weight *= (1.0 + w.recency_bonus) ** rounds_ago
 
@@ -376,3 +484,78 @@ class EnemyAI:
                 return w.ability_id
 
         return weights[-1].ability_id
+
+
+# --- Foresight: pure intent prediction -------------------------------------
+
+
+class _NoDiceRandom(random.Random):
+    """An RNG that refuses to roll: guards intent prediction purity."""
+
+    def random(self) -> float:  # pragma: no cover - only hit on a bug
+        raise RuntimeError("intent prediction must not consume RNG")
+
+    def getrandbits(self, k: int) -> int:  # pragma: no cover
+        raise RuntimeError("intent prediction must not consume RNG")
+
+
+def _merge_options(pairs: list[tuple[str, float]]) -> list[IntentOption]:
+    """Sum duplicate ability ids, keep first-seen order, renormalise to 1."""
+    merged: dict[str, float] = {}
+    for aid, p in pairs:
+        merged[aid] = merged.get(aid, 0.0) + p
+    total = sum(merged.values())
+    if total <= 0:
+        return []
+    return [
+        IntentOption(ability_id=aid, probability=p / total)
+        for aid, p in merged.items()
+    ]
+
+
+def predict_enemy_intent(
+    enemy: CombatantState,
+    enemy_template: EnemyTemplate,
+    combat_state: CombatState,
+    ability_registry: dict[str, Ability],
+    round_number: int | None = None,
+) -> list[IntentOption]:
+    """Pure: the enemy's possible next-turn actions with probabilities.
+
+    Uses a private AI whose RNG raises if touched, so it can never
+    consume (or be confused with) the combat RNG.
+    """
+    ai = EnemyAI(rng=_NoDiceRandom(0))
+    return ai.action_distribution(
+        enemy, enemy_template, combat_state, ability_registry,
+        round_number=round_number,
+    )
+
+
+def enemy_template_id(combatant_id: str) -> str:
+    """Combat ids are "{template_id}_{n}" (CombatEngine / _spawn_enemies)."""
+    return combatant_id.rsplit("_", 1)[0]
+
+
+def revealed_intents(
+    combat_state: CombatState,
+    enemy_templates: dict[str, EnemyTemplate],
+    ability_registry: dict[str, Ability],
+) -> dict[str, list[IntentOption]]:
+    """Intent distributions for the living enemies Foresight has revealed.
+
+    Keyed by combatant id. Enemies whose template is unknown are skipped
+    rather than raising: this feeds display layers.
+    """
+    out: dict[str, list[IntentOption]] = {}
+    for cid in combat_state.foresight_revealed:
+        enemy = combat_state.get_combatant(cid)
+        if enemy is None or not enemy.is_alive or enemy.is_player:
+            continue
+        template = enemy_templates.get(enemy_template_id(cid))
+        if template is None:
+            continue
+        options = predict_enemy_intent(enemy, template, combat_state, ability_registry)
+        if options:
+            out[cid] = options
+    return out

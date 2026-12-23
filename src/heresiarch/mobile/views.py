@@ -30,7 +30,9 @@ from heresiarch.engine.formulas import (
     calculate_speed_bonus,
     xp_for_level,
 )
+from heresiarch.engine.ai import revealed_intents
 from heresiarch.engine.models.abilities import AbilityCategory
+from heresiarch.engine.models.enemies import IntentOption
 from heresiarch.engine.models.stats import GrowthVector, StatBlock
 from heresiarch.engine.recruitment import MAX_PARTY_SIZE, InspectionLevel
 from heresiarch.views.map_builder import (
@@ -99,6 +101,16 @@ class ItemView(BaseModel):
     casts_ability: str | None = None    # ability NAME a cast scroll fires
 
 
+class IntentView(BaseModel):
+    """One Foresight-revealed option for an enemy's next turn."""
+
+    ability_id: str
+    name: str
+    probability: float  # 0..1, an enemy's options sum to 1
+    pct: int            # display-rounded percentage
+    charging: bool = False
+
+
 class CombatantView(BaseModel):
     id: str
     name: str
@@ -118,6 +130,8 @@ class CombatantView(BaseModel):
     taunted_by: list[str] = Field(default_factory=list)  # combatant ids
     statuses: list[str] = Field(default_factory=list)
     abilities: list[AbilityView] = Field(default_factory=list)
+    # Foresight: next-turn action odds. Empty unless this enemy is revealed.
+    intent: list[IntentView] = Field(default_factory=list)
 
 
 class CombatEventView(BaseModel):
@@ -642,6 +656,7 @@ def _combatant_view(
     names: dict[str, str],
     *,
     slowest_enemy_spd: int = 0,
+    intents: dict[str, list[IntentOption]] | None = None,
 ) -> CombatantView:
     game_data = session.game_data
     name = names.get(c.id, c.id)
@@ -693,6 +708,16 @@ def _combatant_view(
         taunted_by=list(c.taunted_by),
         statuses=[f"{s.name} ({s.rounds_remaining})" for s in c.active_statuses],
         abilities=abilities,
+        intent=[
+            IntentView(
+                ability_id=o.ability_id,
+                name=_ability_name(game_data, o.ability_id) or o.ability_id,
+                probability=o.probability,
+                pct=round(o.probability * 100),
+                charging=o.charging,
+            )
+            for o in (intents or {}).get(c.id, [])
+        ],
     )
 
 
@@ -745,6 +770,12 @@ def build_combat_view(session: GameSession) -> CombatView | None:
         auto_halt = "party HP below 50%"
 
     names = _combatant_names(session)
+    try:
+        intents = revealed_intents(
+            combat, session.game_data.enemies, session.game_data.abilities,
+        )
+    except Exception:  # noqa: BLE001 — a display aid must never break the payload
+        intents = {}
     opening, opening_text = session.combat_opening
     backdrop, theme_id = "shrine_path", "shrine_path"
     zone = session.game_data.zones.get(run.current_zone_id or "")
@@ -763,7 +794,7 @@ def build_combat_view(session: GameSession) -> CombatView | None:
             for c in combat.player_combatants
         ],
         enemies=[
-            _combatant_view(c, session, names)
+            _combatant_view(c, session, names, intents=intents)
             for c in combat.enemy_combatants
         ],
         consumables=consumables,
