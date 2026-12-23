@@ -9,19 +9,16 @@ from typing import Generator
 
 from heresiarch.dashboard.core.config_model import FormulaConfig
 
-# Module-constant mapping: field_name -> (module_path, attr_name)
+# Every tunable constant lives in formulas.py (CLAUDE.md invariant 4), so
+# overrides patch that one module. Engine code reads the patched values
+# through formulas functions at call time.
 _FORMULA_MODULE = "heresiarch.engine.formulas"
-_LOOT_MODULE = "heresiarch.engine.loot"
-
-_LOOT_FIELDS = frozenset({"OVERSTAY_PENALTY_PER_BATTLE"})
 
 
 def _get_module(field_name: str):
     """Return the engine module that owns a given constant."""
     import importlib
 
-    if field_name in _LOOT_FIELDS:
-        return importlib.import_module(_LOOT_MODULE)
     return importlib.import_module(_FORMULA_MODULE)
 
 

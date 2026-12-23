@@ -5,7 +5,11 @@ from __future__ import annotations
 import random
 from typing import TYPE_CHECKING
 
-from heresiarch.engine.formulas import calculate_money_drop
+from heresiarch.engine.formulas import (
+    calculate_money_drop,
+    calculate_overstay_multiplier,
+    calculate_overstay_reduction,
+)
 from heresiarch.engine.models.enemies import EnemyInstance
 from heresiarch.engine.models.items import Item
 from heresiarch.engine.models.loot import (
@@ -21,9 +25,6 @@ if TYPE_CHECKING:
 
 # CHA bonus to non-guaranteed pool chances
 CHA_POOL_BONUS_PER_POINT: float = 0.002
-
-# Overstay penalty: flat reduction per battle past zone clear
-OVERSTAY_PENALTY_PER_BATTLE: float = 0.05
 
 
 class LootResolver:
@@ -79,8 +80,10 @@ class LootResolver:
         dropped_items: list[str] = []
         seen_items: set[str] = set()
 
-        overstay_reduction = OVERSTAY_PENALTY_PER_BATTLE * overstay_battles
-        overstay_multiplier = max(0.0, 1.0 - overstay_reduction)
+        # Read through formulas functions (not a copied constant) so runtime
+        # overrides of formulas.OVERSTAY_PENALTY_PER_BATTLE take effect.
+        overstay_reduction = calculate_overstay_reduction(overstay_battles)
+        overstay_multiplier = calculate_overstay_multiplier(overstay_battles)
         cha_bonus = CHA_POOL_BONUS_PER_POINT * party_cha
 
         # Build override lookup from encounter template

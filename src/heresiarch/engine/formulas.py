@@ -526,6 +526,26 @@ def calculate_money_drop(enemy_level: int, rng: random.Random) -> int:
     return max(GOLD_MIN_PER_KILL, enemy_level * rng.randint(MONEY_DROP_MIN_MULTIPLIER, MONEY_DROP_MAX_MULTIPLIER))
 
 
+# --- Overstay Penalty ---
+
+OVERSTAY_PENALTY_PER_BATTLE: float = 0.05  # flat reduction per battle past zone clear
+
+
+def calculate_overstay_reduction(overstay_battles: int) -> float:
+    """Flat reduction subtracted from non-guaranteed loot pool chances."""
+    return OVERSTAY_PENALTY_PER_BATTLE * overstay_battles
+
+
+def calculate_overstay_multiplier(overstay_battles: int) -> float:
+    """Gold/XP multiplier after overstaying: 1.0 - 5%/battle, floored at 0."""
+    return max(0.0, 1.0 - calculate_overstay_reduction(overstay_battles))
+
+
+def calculate_overstay_penalty_percent(overstay_battles: int) -> int:
+    """Overstay reward penalty for display: 0..100 (%)."""
+    return round((1.0 - calculate_overstay_multiplier(overstay_battles)) * 100)
+
+
 # --- Endless Zone Reward Tapering ---
 
 ENDLESS_REWARD_FLOOR: float = 0.1  # min reward = 10% (zone-1 equivalent)

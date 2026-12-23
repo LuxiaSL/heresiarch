@@ -19,6 +19,7 @@ from heresiarch.engine.formulas import (
     calculate_endless_reward_multiplier,
     calculate_levels_gained,
     calculate_max_hp,
+    calculate_overstay_multiplier,
     calculate_stats_at_level,
     calculate_stats_from_history,
     calculate_xp_reward,
@@ -625,8 +626,7 @@ class GameLoop:
 
         # Overstay XP penalty (same curve as gold: -5% per battle, 0 at 20)
         overstay = run.zone_state.overstay_battles if run.zone_state else 0
-        from heresiarch.engine.loot import OVERSTAY_PENALTY_PER_BATTLE
-        overstay_xp_mult = max(0.0, 1.0 - OVERSTAY_PENALTY_PER_BATTLE * overstay)
+        overstay_xp_mult = calculate_overstay_multiplier(overstay)
 
         # Endless zone reward tapering: diminishing XP as player nears cap
         endless_mult = 1.0

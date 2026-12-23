@@ -100,14 +100,28 @@ Effective total growth per level (base + budget):
 
 Jobs now grant one innate ability. Drops still provide the bulk of abilities, but the innate gives each job a playable identity from floor 1.
 
-### Martyr — Taunt
+*(2026-12-23: this section originally gave Martyr **Taunt** and Onmyoji **Foresight** as innates. The data has since changed. The innates are now Thorns and Insight, set by `innate_ability_id` in `data/jobs/*.yaml`. Taunt and Foresight are level-7 unlocks for those jobs. The original Taunt/Foresight design is kept below each entry.)*
+
+### Martyr — Thorns
+
+- Passive, triggers when hit (`ON_HIT_RECEIVED`). Reflects 70% of incoming pre-defense damage back to the attacker.
+- Scales +20% per 10 levels (`THORNS_SCALING_PER_TIER`, `THORNS_TIER_LEVELS` in `formulas.py`).
+- Survive + Thorns = passive damage while tanking.
+
+Originally designed as the innate, now a level-7 unlock — **Taunt**:
 
 - **Cooldown**: 3-4 turns (or 3-4 Cheat cost)
 - **Duration**: 1 turn. Forces prediction/timing.
 - **Scaling**: Weak at first, strengthens at level cutoffs through the run curve.
 - Experienced players time taunt to intercept spikes. Pairs with Foresight and CHA information.
 
-### Onmyoji — Foresight
+### Onmyoji — Insight
+
+- Passive, triggers on non-damage actions (`ON_NON_DAMAGE_ACTION`). Non-damage actions and Survive build stacks.
+- An insight-amplified ability consumes 1 stack for +40% effectiveness (`INSIGHT_MULTIPLIER_PER_STACK`).
+- Teaches the setup-then-payoff rhythm: read or brace first, then cast.
+
+Originally designed as the innate, now a level-7 unlock — **Foresight**:
 
 - Reveals enemy action weights for the next turn. At base, shows top-weighted action only. Scales to show full probability spread at higher levels.
 - Turns combat from "guess and react" to "read and plan."
@@ -128,10 +142,17 @@ Jobs now grant one innate ability. Drops still provide the bulk of abilities, bu
 - Teaches Cheat timing and burst windows from the first fight.
 - Frenzy scaling x STR scaling x Cheat depth = god-killing burst.
 
+### Sacrist — Communion
+
+*(2026-12-23: added to match the data. Sacrist is a fifth job in `data/jobs/sacrist.yaml` that this doc did not list.)*
+
+- Abrahamic, MAG/SPD. Passive (`ON_DAMAGE_MODIFY`): magical abilities gain damage as HP is lost. The bonus is +0% at full HP and ramps linearly to +100% at 50% HP lost, with no further bonus below that (`COMMUNION_MAX_BONUS`, `COMMUNION_RAMP_KNEE`).
+
 ### Design Implications
 
 - Innate abilities create **party synergies from draft alone**: Onmyoji reads, Martyr intercepts, Einherjar retaliates, Berserker explodes.
 - Each innate teaches a core mechanic: Taunt -> enemy patterns, Foresight -> action tables, Retaliate -> target selection, Frenzy -> Cheat timing.
+- *(2026-12-23: with the current innates, the pairing reads: Onmyoji sets up (Insight), Martyr punishes hits (Thorns), Einherjar retaliates, Berserker explodes, Sacrist bleeds for power (Communion). Taunt and Foresight still arrive at level 7.)*
 
 ---
 

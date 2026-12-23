@@ -36,7 +36,9 @@ from heresiarch.engine.dungeon.rules import (
     visible_entities,
 )
 from heresiarch.engine.formulas import DUNGEON_FIRST_STRIKE_AP
+from heresiarch.engine.game_loop import GameLoop
 from heresiarch.engine.models.loot import LootResult
+from heresiarch.engine.models.run_state import CombatResult, RunState
 
 # ----------------------------------------------------------------------
 # Generation
@@ -1122,3 +1124,94 @@ def _first_row_label(lines: list[str]) -> int:
         if ln.strip().isdigit() and len(ln.strip()) > 3 and i + 1 < len(lines):
             return int(lines[i + 1].split()[0])
     raise AssertionError("no ruler found")
+
+
+# ----------------------------------------------------------------------
+# Lodge reward suppression (engine level, no session)
+# ----------------------------------------------------------------------
+
+
+def _dgl_run(game_data: GameData) -> tuple[GameLoop, RunState]:
+    gl = GameLoop(game_data=game_data, rng=random.Random(42))
+    run = gl.new_run("run_lodge", "Hero", "einherjar")
+    run = gl.dungeon.ensure_floor(gl.enter_zone(run, "zone_01"))
+    return gl, run
+
+
+def _pack_for(run: RunState, encounter_index: int) -> str:
+    floor = run.zone_state.floor  # type: ignore[union-attr]
+    assert floor is not None
+    return next(
+        e.id for e in floor.entities
+        if e.kind in (EntityKind.PACK, EntityKind.BOSS)
+        and e.encounter_index == encounter_index
+    )
+
+
+def _win(gl: GameLoop, run: RunState, entity_id: str) -> tuple[RunState, int]:
+    """Win a fight against one pack the way the session does; return XP gained."""
+    run, enemies = gl.dungeon.build_engagement(run, [entity_id])
+    mc = run.party.characters["mc_einherjar"]
+    result = CombatResult(
+        player_won=True,
+        surviving_character_ids=[mc.id],
+        surviving_character_hp={mc.id: mc.max_hp},
+        defeated_enemy_template_ids=[e.template_id for e in enemies],
+        defeated_enemy_budget_multipliers=[e.budget_multiplier for e in enemies],
+        defeated_enemy_levels=[e.level for e in enemies],
+        rounds_taken=2,
+        zone_level=gl.game_data.zones["zone_01"].zone_level,
+    )
+    xp_before = mc.xp
+    run, _ = gl.resolve_combat_result(run, result)
+    run = gl.dungeon.resolve_engagement(run, [entity_id])
+    return run, run.party.characters["mc_einherjar"].xp - xp_before
+
+
+def _rest(gl: GameLoop, run: RunState) -> RunState:
+    run = gl.leave_zone(run)
+    party = run.party.model_copy(update={"money": 5000})
+    run = run.model_copy(update={"party": party, "current_town_id": "shinto_town"})
+    run = gl.rest_at_lodge(run)
+    return run.model_copy(update={"current_town_id": None})
+
+
+def test_dungeon_lodge_mark_lifts_once_packs_below_it_are_rebeaten(
+    game_data: GameData,
+) -> None:
+    gl, run = _dgl_run(game_data)
+    for idx in (0, 1):
+        run, xp = _win(gl, run, _pack_for(run, idx))
+        assert xp > 0
+    run = _rest(gl, run)
+    assert run.lodge_reset_zones == {"zone_01": 2}
+
+    run = gl.dungeon.ensure_floor(gl.enter_zone(run, "zone_01"))
+    # Out of order: the later pack first. Both were cleared before the
+    # rest, so both pay nothing; the mark holds until both are re-beaten.
+    run, xp = _win(gl, run, _pack_for(run, 1))
+    assert xp == 0
+    assert run.lodge_reset_zones == {"zone_01": 2}
+    run, xp = _win(gl, run, _pack_for(run, 0))
+    assert xp == 0
+    assert "zone_01" not in run.lodge_reset_zones
+
+
+def test_dungeon_lodge_mark_dropped_once_zone_is_cleared(game_data: GameData) -> None:
+    """A cleared zone never suppresses (overstay pays), so a stale mark —
+    e.g. from a save made before this cleanup — goes on the next fight."""
+    gl, run = _dgl_run(game_data)
+    zs = run.zone_state.model_copy(update={"is_cleared": True, "floor": None})  # type: ignore[union-attr]
+    run = run.model_copy(update={
+        "zone_state": zs,
+        "zone_progress": {**run.zone_progress, "zone_01": zs},
+        "lodge_reset_zones": {"zone_01": 3},
+    })
+    run = gl.dungeon.ensure_floor(run)
+    pack = next(
+        e.id for e in run.zone_state.floor.entities  # type: ignore[union-attr]
+        if e.kind == EntityKind.PACK
+    )
+    run, xp = _win(gl, run, pack)
+    assert xp > 0
+    assert run.lodge_reset_zones == {}

@@ -38,5 +38,5 @@ class FormulaConfig(BaseModel):
     MONEY_DROP_MIN_MULTIPLIER: int = 5
     MONEY_DROP_MAX_MULTIPLIER: int = 15
 
-    # --- loot.py ---
+    # Overstay penalty
     OVERSTAY_PENALTY_PER_BATTLE: float = 0.05

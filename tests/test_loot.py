@@ -1102,7 +1102,7 @@ def test_overstay_summary_matches_the_decay_to_zero(game_data) -> None:
 
     from heresiarch.agent.summarizer import summarize_zone_status
     from heresiarch.engine.game_loop import GameLoop
-    from heresiarch.engine.loot import OVERSTAY_PENALTY_PER_BATTLE
+    from heresiarch.engine.formulas import OVERSTAY_PENALTY_PER_BATTLE
 
     gl = GameLoop(game_data=game_data, rng=random.Random(42))
     run = gl.new_run("r", "Hero", "einherjar")

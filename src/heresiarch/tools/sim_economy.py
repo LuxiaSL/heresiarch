@@ -131,7 +131,7 @@ def _compute_zone_economy(game_data: GameData) -> list[ZoneEconSnapshot]:
     instead of flat zone_level. Returns zones sorted by zone_level ascending.
     """
     from heresiarch.engine.formulas import MONEY_DROP_MIN_MULTIPLIER, MONEY_DROP_MAX_MULTIPLIER
-    from heresiarch.engine.loot import OVERSTAY_PENALTY_PER_BATTLE
+    from heresiarch.engine.formulas import OVERSTAY_PENALTY_PER_BATTLE
 
     money_avg = (MONEY_DROP_MIN_MULTIPLIER + MONEY_DROP_MAX_MULTIPLIER) / 2.0
 
@@ -213,7 +213,7 @@ def _compute_xp_progression(game_data: GameData, job_id: str) -> list[ZoneXPSnap
     of flat zone_level.  Endless zones model dynamic encounters with reward tapering.
     """
     from heresiarch.engine.formulas import calculate_endless_reward_multiplier
-    from heresiarch.engine.loot import OVERSTAY_PENALTY_PER_BATTLE
+    from heresiarch.engine.formulas import OVERSTAY_PENALTY_PER_BATTLE
 
     job = game_data.jobs[job_id]
 
@@ -356,7 +356,7 @@ def _compute_xp_progression(game_data: GameData, job_id: str) -> list[ZoneXPSnap
 
 def cmd_economy(args: argparse.Namespace) -> None:
     """Full zone economy analysis: gold per zone, overstay curves, pilfer impact."""
-    from heresiarch.engine.loot import OVERSTAY_PENALTY_PER_BATTLE
+    from heresiarch.engine.formulas import OVERSTAY_PENALTY_PER_BATTLE
 
     game_data = _load_game_data()
     snapshots = _compute_zone_economy(game_data)

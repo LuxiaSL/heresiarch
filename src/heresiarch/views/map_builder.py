@@ -15,6 +15,8 @@ from typing import TYPE_CHECKING
 
 from pydantic import BaseModel, Field
 
+from heresiarch.engine.formulas import calculate_overstay_penalty_percent
+
 if TYPE_CHECKING:
     from heresiarch.engine.data_loader import GameData
     from heresiarch.engine.game_loop import GameLoop
@@ -345,7 +347,7 @@ def _zone_anchor_text(
         next_name = next_z.name if next_z else (zone.next_zone or "?")
         return label, f"Travel to {next_name}"
     if zs.is_cleared:
-        penalty = min(zs.overstay_battles * 5, 100)
+        penalty = calculate_overstay_penalty_percent(zs.overstay_battles)
         detail = "Zone cleared — overstay fight"
         if zs.overstay_battles > 0:
             detail += f" (-{penalty}% loot)"

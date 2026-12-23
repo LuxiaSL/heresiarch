@@ -7,6 +7,7 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
 from textual.widgets import Footer, Static
 
+from heresiarch.engine.formulas import calculate_overstay_penalty_percent
 from heresiarch.tui.widgets.map_viewer import AnchorStatus, MapViewer
 from heresiarch.views.map_builder import build_zone_map_vm
 
@@ -207,7 +208,7 @@ class ZoneScreen(Screen):
                         "  [dim][Enter] travel[/dim]",
                     ]
                 elif is_overstay:
-                    penalty_pct = min(zs.overstay_battles * 5, 100)
+                    penalty_pct = calculate_overstay_penalty_percent(zs.overstay_battles)
                     if zs.overstay_battles > 0:
                         lines = [
                             f"[bold #e6c566]{zone.name}[/bold #e6c566]  "

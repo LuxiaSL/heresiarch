@@ -13,6 +13,7 @@ from heresiarch.engine.data_loader import GameData
 from heresiarch.engine.formulas import (
     calculate_speed_bonus,
     calculate_buy_price,
+    calculate_overstay_penalty_percent,
     calculate_sell_price,
     evaluate_item_scaling,
     xp_for_level,
@@ -637,7 +638,7 @@ def summarize_zone_status(run: RunState, game_data: GameData) -> str:
     if zs.is_cleared:
         lines.append(f"Status: CLEARED")
         if zs.overstay_battles > 0:
-            penalty = min(100, zs.overstay_battles * 5)
+            penalty = calculate_overstay_penalty_percent(zs.overstay_battles)
             lines.append(f"Overstay: {zs.overstay_battles} battles (-{penalty}% rewards)")
         lines.append("")
         lines.append("Zone is cleared. You can fight for diminishing returns or leave.")

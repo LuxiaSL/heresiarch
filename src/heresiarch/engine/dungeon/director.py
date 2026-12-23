@@ -540,7 +540,28 @@ class DungeonDirector:
             run = run.model_copy(update={
                 "zones_completed": [*run.zones_completed, run.current_zone_id],
             })
+        return _lift_lodge_suppression(run, new_zs)
+
+
+def _lift_lodge_suppression(run: RunState, zs: ZoneState) -> RunState:
+    """Drop the zone's lodge high-water mark once it can't suppress anything.
+
+    Dungeon counterpart of the linear clear in ``GameLoop.advance_zone``.
+    Packs are fought out of order here, so "passed the mark" means every
+    encounter below the mark has been re-beaten. A cleared zone never
+    suppresses either (overstay always pays). Either way the entry is
+    dead weight that would otherwise sit in the save forever.
+    """
+    zone_id = run.current_zone_id
+    cap = run.lodge_reset_zones.get(zone_id) if zone_id else None
+    if cap is None:
         return run
+    done = set(zs.encounters_completed)
+    if zs.is_cleared or all(i in done for i in range(cap)):
+        resets = dict(run.lodge_reset_zones)
+        del resets[zone_id]
+        return run.model_copy(update={"lodge_reset_zones": resets})
+    return run
 
 
 def _empty_loot():  # local import keeps the module graph shallow

@@ -5,8 +5,9 @@ import random
 import pytest
 
 from heresiarch.engine.data_loader import GameData
+from heresiarch.engine.formulas import OVERSTAY_PENALTY_PER_BATTLE
 from heresiarch.engine.game_loop import GameLoop
-from heresiarch.engine.loot import OVERSTAY_PENALTY_PER_BATTLE, LootResolver
+from heresiarch.engine.loot import LootResolver
 from heresiarch.engine.models.loot import LootResult
 from heresiarch.engine.models.run_state import CombatResult, RunState
 from heresiarch.engine.models.zone import ZoneState, ZoneUnlockRequirement

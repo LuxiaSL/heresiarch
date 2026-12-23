@@ -641,7 +641,7 @@ def _resolve_town_shop_items(game_data: GameData, region: str) -> list[str]:
 
 def economy_data(game_data: GameData) -> EconomyResult:
     from heresiarch.engine.formulas import MONEY_DROP_MIN_MULTIPLIER, MONEY_DROP_MAX_MULTIPLIER
-    from heresiarch.engine.loot import OVERSTAY_PENALTY_PER_BATTLE
+    from heresiarch.engine.formulas import OVERSTAY_PENALTY_PER_BATTLE
 
     money_avg = (MONEY_DROP_MIN_MULTIPLIER + MONEY_DROP_MAX_MULTIPLIER) / 2.0
     money_mults: dict[str, float] = {dt.enemy_template_id: dt.money_multiplier for dt in game_data.drop_tables.values()}
@@ -728,7 +728,7 @@ def economy_data(game_data: GameData) -> EconomyResult:
 # ---------------------------------------------------------------------------
 
 def xp_curve_data(game_data: GameData, job_id: str) -> XpCurveResult:
-    from heresiarch.engine.loot import OVERSTAY_PENALTY_PER_BATTLE
+    from heresiarch.engine.formulas import OVERSTAY_PENALTY_PER_BATTLE
 
     job = game_data.jobs[job_id]
     xp_rush = xp_mod = xp_grind = 0
