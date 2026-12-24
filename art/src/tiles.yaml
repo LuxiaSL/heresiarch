@@ -184,23 +184,23 @@ sprites:
       K
 
   # ------------------------------------------------------------- features
-  stairs_part:
+  stairs_part:        # the goal: a stone-lipped well, steps narrowing down into the dark
     export: false
     grid: |
-      KKKKKKKKKKKKKKKK
-      KAABAABAABAABAAK
-      KKPKKKKKKKKKKPKK
-      .KPVVVVVVVVVVPK.
-      .KzVVVVVVVVVVzK.
-      .KzyyyyyyyyyyzK.
-      .KzzzzzzzzzzzzK.
-      .KzrrrrrrrrrrzK.
-      .KzyyyyyyyyyyzK.
-      .KzqqqqqqqqqqzK.
-      .KzrrrrrrrrrrzK.
-      .KzppppppppppzK.
-      KwwwwwwwwwwwwwwK
-      KxxxxxxxxxxxxxxK
+      ................
+      .KKKKKKKKKKKKKK.
+      KwwwKwwwwwwKwwwK
+      KxzzzzzzzzzzzzyK
+      KxVVVVVVVVVVVVyK
+      KxVVVVVVVVVVVVyK
+      KxVVKyyyyyyKVVyK
+      KxVVKzzzzzzKVVyK
+      KxVKrrrrrrrrKVyK
+      KxVKyyyyyyyyKVyK
+      KxKqqqqqqqqqqKyK
+      KxKrrrrrrrrrrKyK
+      KKppppppppppppKK
+      KKqqqqqqqqqqqqKK
       KKKKKKKKKKKKKKKK
       ................
   stairs_down:

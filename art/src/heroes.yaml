@@ -194,24 +194,24 @@ sprites:
   acc_einherjar_down:
     export: false
     grid: |
-      ................
-      .....KKKKKK.....
-      K..KKTTttttKK..K
-      KTKTTttttttuuKTK
-      KKTttttttttttuKK
-      .KuuuuuuuuuuuuK.
+      KK.K........K.KK
+      KwKwKKKKKKKKwKwK
+      KwwwKKTTttKKwwwK
+      KTwKTtttttttKwuK
+      .KKTttttttttuuKK
+      KuuuuuuuuuuuuuuK
   acc_einherjar_up:
     export: false
     from: acc_einherjar_down
   acc_einherjar_left:
     export: false
     grid: |
-      ................
-      ......KKKKKK....
-      ....KKTTttttKK.K
-      ...KTTtttttttuKT
-      ..KTtttttttttuKK
-      ..KuuuuuuuuuuuK.
+      ...........KK.KK
+      ......KKKKKwKKwK
+      ....KKTTttKwwwwK
+      ...KTTtttKwwwuK.
+      ..KTttttttKKuK..
+      .KuuuuuuuuuuuuK.
   # onmyoji: tall black eboshi
   acc_onmyoji_down:
     export: false
@@ -275,42 +275,48 @@ sprites:
   acc_martyr_down:
     export: false
     grid: |
-      ..KK........KK..
-      ..KcK......KcK..
-      ...KcKKKKKKcK...
-      ...KKccccccKK...
-      ..KTTttttttuuK..
-      .KTttttttttttuK.
+      ....KK....KK....
+      ....KcK..KcK....
+      ...KKccKKccKK...
+      ..KTKKCccCKKuK..
+      .KTttTKKKKtuuuK.
+      .KTttttttttuuuK.
       KuuuuuuuuuuuuuuK
-      KuK..........KuK
-      KuK..........KuK
-      .K............K.
+      KttK........KttK
+      KuuK........KuuK
+      KttK........KttK
+      .KuuK......KuuK.
+      ..KK........KK..
   acc_martyr_up:
     export: false
     grid: |
-      ..KK........KK..
-      ..KcK......KcK..
-      ...KcKKKKKKcK...
-      ...KKccccccKK...
+      ....KK....KK....
+      ....KCK..KCK....
+      ...KKKCKKCKKK...
       ..KTTttttttuuK..
-      .KTttttttttttuK.
+      .KTttttttttuuuK.
+      .KTttttttttuuuK.
       KuuuuuuuuuuuuuuK
+      KTTttttttttuuuuK
       KuuuuuuuuuuuuuuK
-      KuuuuuuuuuuuuuuK
-      .KKKKKKKKKKKKKK.
+      KTTttttttttuuuuK
+      .KuuuuuuuuuuuuK.
+      ..KKKKKKKKKKKK..
   acc_martyr_left:
     export: false
     grid: |
-      ...KK...........
-      ...KcK..........
-      ....KcKK........
-      ....KKccKKKK....
-      ...KTTttttuuKK..
-      ..KTtttttttuuuK.
+      ..KK............
+      ..KcK.KKKKKK....
+      ...KcKKTTttuKK..
+      ..KKCKTtttttuuK.
+      .KTKKtttttttuuK.
+      .KTtttttttttuuK.
       KuuuuuuuuuuuuuuK
-      ..........KuuuK.
-      ...........KuuK.
-      ............KK..
+      ......KttttttttK
+      .......KuuuuuuuK
+      ........KtttttK.
+      .........KuuuuK.
+      ..........KKKK..
   # sacrist: violet hood, gold trim framing the face
   acc_sacrist_down:
     export: false
