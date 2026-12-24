@@ -281,8 +281,14 @@ class GameSession:
         """XP/level deltas per surviving character from the last victory."""
         return dict(self._last_xp_awards)
 
+    # Tools that produce a walk trail; every other tool retires the last one
+    # (else equip/unequip/... responses re-send it and clients replay it)
+    _WALK_TOOLS = frozenset({"move", "travel", "explore", "wait_turn"})
+
     def _require_phase(self, tool_name: str) -> None:
         """Raise AgentError if the tool isn't valid for the current phase."""
+        if tool_name not in self._WALK_TOOLS:
+            self._last_trail = []
         allowed = _PHASE_TOOLS.get(self.phase, set())
         if tool_name not in allowed:
             available = sorted(allowed)
@@ -615,7 +621,7 @@ class GameSession:
     _TILE_TARGETS: dict[str, str] = {
         "stairs": ">", ">": ">", "down": ">",
         "entry": "<", "<": "<", "entrance": "<",
-        "exit": "X", "x": "X", "way out": "X",
+        "exit": "X", "way out": "X",
     }
     _ENTITY_TARGETS: dict[str, str] = {
         "item": "!", "items": "!", "!": "!",
@@ -634,7 +640,13 @@ class GameSession:
             raise AgentError("Not on a dungeon floor.")
         floor = run.zone_state.floor
         t = (target or "").strip()
-        key = t.lower()
+        # Map glyphs are case-sensitive: B is the boss, X the exit, and
+        # lowercase letters are packs (pack b != boss, pack x != exit)
+        if t == "B":
+            t = "boss"
+        elif t == "X":
+            t = "exit"
+        key = t if len(t) == 1 else t.lower()
         if key in ("explore", "unexplored", "?"):
             return self.explore()
 
@@ -659,7 +671,15 @@ class GameSession:
                 g = self._ENTITY_TARGETS[key]
                 what = {"!": "an item", "$": "gold", "B": "the boss"}[g]
                 candidates = [(e.x, e.y) for gl_, e in glyphs if gl_ == g]
-            elif len(key) == 1 and key.isalpha():
+                if not candidates and g == "B":
+                    # Bosses never leave their room: once you've seen where
+                    # it stands, you can walk back to it out of sight
+                    from heresiarch.engine.dungeon.models import EntityKind
+                    candidates = [
+                        (e.x, e.y) for e in floor.entities
+                        if e.kind == EntityKind.BOSS and floor.is_explored(e.x, e.y)
+                    ]
+            elif len(key) == 1 and key.isalpha() and key.islower():
                 what = f"pack {key}"
                 candidates = [(e.x, e.y) for gl_, e in glyphs if gl_ == key]
             else:

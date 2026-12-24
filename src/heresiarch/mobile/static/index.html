@@ -1148,8 +1148,9 @@ function decisionCard(p) {
   const d = ui.D[p.id];
   if (!d) return "";
   const foc = p.id === focusId();
-  const hk = (k) => foc ? ` data-hk="${k}"` : "";
-  const hint = (k) => foc ? kh(k) : "";
+  const keys = foc && !ui.pb;  // no command keys while a round replays
+  const hk = (k) => keys ? ` data-hk="${k}"` : "";
+  const hint = (k) => keys ? kh(k) : "";
   const ab = abilityOf(p, d.ability);
   const taunters = taunterIdsFor(p);
   const badges =
@@ -1929,7 +1930,7 @@ function dgActionsHtml() {
   const btns = [];
   if (v.on_stairs) btns.push(`<button class="primary" data-a="dg-descend" data-hk="Enter">▼ Descend${kh("Enter")}</button>`);
   if (v.on_exit) btns.push(`<button class="gold" data-a="leave-zone" data-hk="Enter l">⛩ Leave zone${kh("Enter")}</button>`);
-  else if (v.can_retreat) btns.push(`<button class="small" data-a="leave-zone" data-hk="${v.on_stairs ? "l" : "Enter l"}">${v.on_entry ? "⇧ Walk out" : "← Leave via stairs"}${kh(v.on_stairs ? "L" : "Enter")}</button>`);
+  else if (v.can_retreat) btns.push(`<button class="small" data-a="leave-zone" data-hk="l">${v.on_entry ? "⇧ Walk out" : "← Leave via stairs"}${kh("L")}</button>`);
   else btns.push(`<div class="dim small" style="text-align:center;padding:4px 2px">Walk back to ⇧ or ▼ to leave</div>`);
   for (const it of v.escape_items || []) {
     btns.push(confirmRow(`escape:${it.id}`, `🜁 ${esc(it.name)}${v.escape_count > 1 ? " ×" + v.escape_count : ""}`,
@@ -1949,7 +1950,7 @@ function screenDungeon() {
     return topbar() + `<div class="play play-floor">
       <div class="play-stage"><div class="dg-view" id="dgslot">${viewBtns}</div></div>
       <div class="win play-msg"><span class="wt">Message</span><div class="dg-msg" id="dg-msg" style="margin:0">${dgMsgHtml()}</div>
-        <div class="keybar"><kbd>←↑→↓</kbd> / <kbd>WASD</kbd> / numpad move · <kbd>.</kbd> wait · <kbd>Enter</kbd> stairs · <kbd>M</kbd> map · <kbd>+</kbd> zoom · click a tile to walk</div></div>
+        <div class="keybar"><kbd>←↑→↓</kbd> / <kbd>WASD</kbd> / numpad move · <kbd>.</kbd> wait · <kbd>Enter</kbd> stairs · <kbd>L</kbd> leave · <kbd>M</kbd> map · <kbd>+</kbd> zoom · click a tile to walk</div></div>
       <div class="play-side">
         <div class="win"><span class="wt">Location</span><div class="dg-hud" id="dg-hud" style="margin:0">${dgHudHtml()}</div></div>
         <div class="win"><span class="wt">Command</span>
@@ -2048,8 +2049,10 @@ function combatKey(k, ev) {
     const card = document.querySelector(`[data-cmd="${CSS.escape(focusId() || "")}"]`);
     const tg = card ? [...card.querySelectorAll('[data-a="set-tgt"], [data-a="set-itemtgt"]')] : [];
     if (tg.length) {
-      let i = tg.findIndex(b => b.classList.contains("sel"));
-      i = (i + (k === "ArrowRight" ? 1 : tg.length - 1) + tg.length) % tg.length;
+      const cur = tg.findIndex(b => b.classList.contains("sel"));
+      const i = cur < 0
+        ? (k === "ArrowRight" ? 0 : tg.length - 1)
+        : (cur + (k === "ArrowRight" ? 1 : tg.length - 1)) % tg.length;
       tg[i].click();
     }
     return true;
@@ -2063,8 +2066,11 @@ document.addEventListener("keydown", (ev) => {
   // typing a name: only Enter (begin the run) gets through
   if ((tag === "INPUT" || tag === "TEXTAREA") && k !== "Enter") return;
   if (combatKey(k, ev)) { ev.preventDefault(); return; }
+  // A held key mustn't chain through screens (Enter: embark -> walk out...)
+  if (ev.repeat) return;
+  // getClientRects: visible incl. position:fixed bars (offsetParent is null there)
   const el = [...document.querySelectorAll("[data-hk]")].find(e =>
-    e.dataset.hk.split(" ").includes(k) && !e.disabled && e.offsetParent !== null);
+    e.dataset.hk.split(" ").includes(k) && !e.disabled && e.getClientRects().length > 0);
   if (el) { ev.preventDefault(); el.click(); }
 });
 // Clicking anywhere in a character's command window gives it the keys

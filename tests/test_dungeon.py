@@ -1215,3 +1215,96 @@ def test_dungeon_lodge_mark_dropped_once_zone_is_cleared(game_data: GameData) ->
     run, xp = _win(gl, run, pack)
     assert xp > 0
     assert run.lodge_reset_zones == {}
+
+
+# --- review fixes (2026-12-23) ---------------------------------------------
+
+def test_non_walk_tools_retire_the_trail(dsession: GameSession) -> None:
+    """A trail animates once: equip/party_status/etc. must not re-send it."""
+    s = dsession
+    s.enter_zone("zone_01")
+    try:
+        s.travel_to("explore")
+    except AgentError:
+        pass
+    if s.phase != Phase.IN_ZONE or not s.last_trail:
+        pytest.skip("explore didn't produce a walk on this seed")
+    s.party_status()
+    assert s.last_trail == []
+
+
+def test_capital_letters_are_boss_and_exit_not_packs(dsession: GameSession) -> None:
+    s = dsession
+    s.enter_zone("zone_01")
+    with pytest.raises(AgentError, match="the boss"):
+        s.travel_to("B")
+    with pytest.raises(AgentError, match="the exit"):
+        s.travel_to("X")
+    with pytest.raises(AgentError, match="pack b"):
+        s.travel_to("b")
+
+
+def test_explore_refuses_while_a_pack_chases(dsession: GameSession) -> None:
+    from heresiarch.engine.dungeon.rules import visible_entities
+
+    s = dsession
+    s.enter_zone("zone_01")
+    for _ in range(40):
+        if s.phase != Phase.IN_ZONE:
+            _fight_out(s)
+            continue
+        floor = s.run.zone_state.floor  # type: ignore[union-attr]
+        if any(e.alerted for e in visible_entities(floor) if e.kind.value != "ITEM"):
+            with pytest.raises(AgentError, match="chasing you"):
+                s.explore()
+            return
+        try:
+            s.explore()
+        except AgentError:
+            s.wait_turn()
+    pytest.skip("no pack started chasing within 40 calls on this seed")
+
+
+def test_boss_reachable_by_name_once_its_room_is_seen(dsession: GameSession) -> None:
+    """Bosses hold their room: after seeing it, travel to=boss works out of sight."""
+    from heresiarch.engine.dungeon.models import EntityKind
+
+    s = dsession
+    s.enter_zone("zone_01")
+    floor = s.run.zone_state.floor  # type: ignore[union-attr]
+    boss = next((e for e in floor.entities if e.kind == EntityKind.BOSS), None)
+    if boss is None:
+        for _ in range(60):  # explore (fighting what blocks) until on the stairs
+            if s.phase != Phase.IN_ZONE:
+                _fight_out(s)
+                continue
+            f = s.run.zone_state.floor  # type: ignore[union-attr]
+            if f.tile(f.player_x, f.player_y) == ">":
+                break
+            from heresiarch.agent.summarizer import floor_glyphs
+            foes = [g for g, _ in floor_glyphs(f) if g.islower()]
+            for verb in ([foes[0]] if foes else []) + ["stairs", "explore"]:
+                try:
+                    s.travel_to(verb)
+                    break
+                except AgentError:
+                    continue
+            else:
+                s.wait_turn()
+        s.descend()
+        floor = s.run.zone_state.floor  # type: ignore[union-attr]
+        boss = next(e for e in floor.entities if e.kind == EntityKind.BOSS)
+    # Mark the boss's tile explored without it being in sight
+    rows = [list(r) for r in floor.explored]
+    rows[boss.y][boss.x] = "1"
+    floor.explored = ["".join(r) for r in rows]
+    from heresiarch.engine.dungeon.rules import is_visible
+    if is_visible(floor, boss.x, boss.y):
+        pytest.skip("boss already in sight from the arrival tile")
+    assert "holds its room" in s.get_map()
+    try:
+        s.travel_to("boss")
+    except AgentError as e:
+        # Reaching it may need ground not yet explored; it must not be
+        # "don't know where the boss is"
+        assert "don't know where" not in str(e)

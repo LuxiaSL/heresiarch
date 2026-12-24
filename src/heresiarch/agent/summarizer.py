@@ -1111,6 +1111,13 @@ def summarize_floor(run: RunState, game_data: GameData, last_step=None) -> str:
     lines.append("")
     lines.append("In sight:" if lines_ents else "Nothing in sight.")
     lines.extend(lines_ents)
+    from heresiarch.engine.dungeon.models import EntityKind
+    seen_ids = {e.id for _, e in floor_glyphs(floor)}
+    for e in floor.entities:
+        if e.kind == EntityKind.BOSS and e.id not in seen_ids and floor.is_explored(e.x, e.y):
+            lines.append(
+                f"The boss holds its room at {e.x},{e.y} (out of sight) — `travel to=boss`."
+            )
     tile = floor.tile(floor.player_x, floor.player_y)
     lines.append("")
     if tile == ">":

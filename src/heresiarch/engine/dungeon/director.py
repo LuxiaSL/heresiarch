@@ -390,6 +390,21 @@ class DungeonDirector:
 
         while len(results) < max_steps:
             floor = self.floor(run)
+            chasing = [
+                e for e in visible_entities(floor)
+                if e.kind != EntityKind.ITEM and e.alerted
+            ]
+            if chasing:
+                # Walking on with a pack closing in hands it the ambush
+                # (-1 AP); the player should choose: strike, wait, or flee
+                note = (
+                    "A pack is chasing you: fight it (walk into it for first "
+                    "strike), wait for it to step next to you, or move away."
+                )
+                if not results:
+                    raise DungeonError(note)
+                results[-1].messages.append(note)
+                break
             target = nearest_frontier(floor)
             if target is None:
                 note = (
