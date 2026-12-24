@@ -226,14 +226,7 @@ class EffectPipelineMixin:
                     )
                 )
                 if actor.current_hp <= 0:
-                    actor.is_alive = False
-                    state.log.append(
-                        CombatEvent(
-                            event_type=CombatEventType.DEATH,
-                            round_number=state.round_number,
-                            target_id=actor_id,
-                        )
-                    )
+                    self._kill_or_split(state, actor)
 
         # Post-action insight: non-amplified abilities grant stacks
         if actor.is_alive and insight_passive and not ability.insight_amplified:
@@ -441,47 +434,63 @@ class EffectPipelineMixin:
         """
         if ctx.damage <= 0 or ctx.target.current_hp > 0 or ctx.target.is_player:
             return
+        if self._try_split(ctx.state, ctx.target):
+            # Zero damage so Phase 7 death pipeline is skipped entirely
+            ctx.damage = 0
 
-        split_ability = self._find_split_passive(ctx.target)
+    def _try_split(self, state: CombatState, target: CombatantState) -> bool:
+        """If ``target`` (at 0 HP) has a split passive, split it. True if it did."""
+        if target.is_player:
+            return False
+        split_ability = self._find_split_passive(target)
         if split_ability is None:
-            return
-
-        # Find the effect carrying the split template list
+            return False
         split_templates: list[str] = []
         for effect in split_ability.effects:
             if effect.split_into_templates:
                 split_templates = effect.split_into_templates
                 break
-
         if not split_templates:
-            return
+            return False
 
         # Spawn each template entry (duplicates in the list spawn multiple copies)
         for template_id in split_templates:
             self._spawn_enemies(
-                ctx.state,
+                state,
                 template_id=template_id,
                 count=1,
-                level=ctx.target.level,
+                level=target.level,
                 event_type=CombatEventType.ENEMY_SPAWNED,
-                summoner_id=ctx.target.id,
+                summoner_id=target.id,
             )
 
         # Remove original from combat
-        ctx.target.is_alive = False
-        ctx.state.log.append(
+        target.is_alive = False
+        state.log.append(
             CombatEvent(
                 event_type=CombatEventType.PASSIVE_TRIGGERED,
-                round_number=ctx.state.round_number,
-                actor_id=ctx.target.id,
-                target_id=ctx.target.id,
+                round_number=state.round_number,
+                actor_id=target.id,
+                target_id=target.id,
                 ability_id=split_ability.id,
                 details={"split_into": split_templates},
             )
         )
+        return True
 
-        # Zero damage so Phase 7 death pipeline is skipped entirely
-        ctx.damage = 0
+    def _kill_or_split(self, state: CombatState, victim: CombatantState) -> None:
+        """Lethal damage from outside the main pipeline (counters, thorns,
+        DOT ticks, self-damage): split if the victim can, else it dies."""
+        if self._try_split(state, victim):
+            return
+        victim.is_alive = False
+        state.log.append(
+            CombatEvent(
+                event_type=CombatEventType.DEATH,
+                round_number=state.round_number,
+                target_id=victim.id,
+            )
+        )
 
     def _phase_post_damage(self, ctx: EffectContext) -> None:
         """Phase 6: Post-damage reactive passives via dispatch table."""
@@ -501,6 +510,7 @@ class EffectPipelineMixin:
                 pre_def_damage=ctx.pre_def_damage,
                 item_phys_leech_percent=ctx.target.phys_leech_percent,
                 item_mag_leech_percent=ctx.target.mag_leech_percent,
+                on_lethal=lambda victim, st=ctx.state: self._kill_or_split(st, victim),
             )
             handler(hit_passive, passive_ctx)
 

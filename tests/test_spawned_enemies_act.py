@@ -78,3 +78,28 @@ def test_split_and_summoned_enemies_take_turns(game_data: GameData, tmp_path: Pa
         assert spawned_seen, f"{tid}: nothing spawned in 30 rounds; setup too weak"
         assert acted_any, f"{tid}: spawned {sorted(spawned_seen)} never dealt damage"
         acted_any = False
+
+
+def test_counter_kill_still_triggers_mitosis(game_data: GameData, tmp_path: Path) -> None:
+    """Mitosis fires on ANY lethal damage: an einherjar's Retaliate kill on a
+    split slime used to bypass the split (plain DEATH, no minis)."""
+    s = GameSession(game_data=game_data, notes_path=tmp_path / "n.json")
+    s._get_saves_dir = lambda: tmp_path  # type: ignore[method-assign]
+    s.new_run("Hero", "einherjar", seed=7)
+    s.enter_zone("zone_01")
+    engine = s.game_loop.combat_engine  # type: ignore[union-attr]
+    s._start_combat([engine.create_enemy_instance(game_data.enemies["split_slime"], 6)])
+    c = s.combat_state
+    assert c is not None
+    for e in c.enemy_combatants:
+        e.current_hp = 1  # its own attack draws a Retaliate that kills it
+    for p in c.living_players:
+        p.max_hp = p.current_hp = 10**6
+    s.submit_decisions({p.id: {"mode": "survive"} for p in c.living_players})
+    c = s.combat_state or c
+    log = c.log
+    assert any(ev.event_type.name == "RETALIATE_TRIGGERED" for ev in log)
+    assert any(ev.event_type.name == "ENEMY_SPAWNED" for ev in log), "retaliate kill skipped the split"
+    assert not any(
+        ev.event_type.name == "DEATH" and ev.target_id == "split_slime_0" for ev in log
+    )

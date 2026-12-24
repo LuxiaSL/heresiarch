@@ -1080,14 +1080,7 @@ class CombatEngine(EffectPipelineMixin):
                     )
                 )
                 if combatant.current_hp <= 0:
-                    combatant.is_alive = False
-                    state.log.append(
-                        CombatEvent(
-                            event_type=CombatEventType.DEATH,
-                            round_number=state.round_number,
-                            target_id=combatant.id,
-                        )
-                    )
+                    self._kill_or_split(state, combatant)
 
             status.rounds_remaining -= 1
             if status.rounds_remaining <= 0:

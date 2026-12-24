@@ -54,9 +54,28 @@ class PassiveContext:
     pre_def_damage: int = 0  # damage before target DEF reduction (for thorns)
     item_phys_leech_percent: float = 0.0  # owner's physical item leech
     item_mag_leech_percent: float = 0.0   # owner's magical item leech
+    # The engine's lethal-damage resolution (split passives, else death).
+    # Handlers that drop a combatant to 0 HP call this instead of killing
+    # it themselves, so mitosis fires on counter/thorns kills too.
+    on_lethal: Callable[[CombatantState], None] | None = None
 
 
 PassiveHandler = Callable[[Ability, PassiveContext], None]
+
+
+def _resolve_lethal(ctx: PassiveContext, victim: CombatantState) -> None:
+    """A passive dropped ``victim`` to 0 HP: split (mitosis) or die."""
+    if ctx.on_lethal is not None:
+        ctx.on_lethal(victim)
+        return
+    victim.is_alive = False
+    ctx.state.log.append(
+        CombatEvent(
+            event_type=CombatEventType.DEATH,
+            round_number=ctx.state.round_number,
+            target_id=victim.id,
+        )
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -126,14 +145,7 @@ def handle_on_hit_received(passive: Ability, ctx: PassiveContext) -> None:
                         )
                     )
                 if ctx.trigger_source.current_hp <= 0:
-                    ctx.trigger_source.is_alive = False
-                    ctx.state.log.append(
-                        CombatEvent(
-                            event_type=CombatEventType.DEATH,
-                            round_number=ctx.state.round_number,
-                            target_id=ctx.trigger_source.id,
-                        )
-                    )
+                    _resolve_lethal(ctx, ctx.trigger_source)
 
         # Stacking buff: any ON_HIT_RECEIVED passive with stat_buff
         if effect.stat_buff:
@@ -172,14 +184,7 @@ def handle_on_hit_received(passive: Ability, ctx: PassiveContext) -> None:
                 )
             )
             if ctx.trigger_source.current_hp <= 0:
-                ctx.trigger_source.is_alive = False
-                ctx.state.log.append(
-                    CombatEvent(
-                        event_type=CombatEventType.DEATH,
-                        round_number=ctx.state.round_number,
-                        target_id=ctx.trigger_source.id,
-                    )
-                )
+                _resolve_lethal(ctx, ctx.trigger_source)
 
 
 # ---------------------------------------------------------------------------
