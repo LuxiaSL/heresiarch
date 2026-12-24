@@ -71,18 +71,18 @@ Every map tool answers with the floor as ASCII, cropped to what you've explored,
 
 **How to move.** Each step is a map turn, and packs move after you.
 - `explore`: the usual move. It walks to the nearest unexplored ground, leg after leg, and stops the moment something happens: a pack comes into view, you get ambushed, pick something up, step on stairs or the exit, or first spot the stairs.
-- `travel(to)`: walk to a named target. `stairs`, `entry`, `exit`, `item`, `gold`, `boss`, a pack's letter (`a`), `explore`, or coordinates `"x,y"`. It picks the nearest by walking distance and stops early if anything new comes into view.
+- `travel(to)`: walk to a named target. `stairs`, `entry`, `exit`, `item`, `gold`, `boss`, a pack's letter (`a`), `explore`, or coordinates `"x,y"`. Letters are case-sensitive like the map: `B` is the boss and `X` the exit; lowercase letters are packs. Bosses never leave their room, so once you've seen it, `travel to=boss` works even out of sight. It picks the nearest by walking distance and stops early if anything new comes into view.
 - `move(direction)` for single steps (N, NE, E, SE, S, SW, W, NW; y grows southward) and `wait_turn` to stand still.
 
 **Fights start on contact.** Walk into a pack and you strike first: everyone starts with +1 AP. If a pack walks into you, it's an ambush: everyone starts at −1 AP. Packs you've been seen by are marked `CHASING YOU`. Fights are one pack at a time.
 
 **No regen.** HP carries from fight to fight and floor to floor. Using an item on the map (`use_consumable`) costs a turn, so an adjacent pack can ambush you mid-heal.
 
-**Getting out.** `leave_zone` only works standing on the entry `<`, the stairs `>` or the exit `X`. An escape item (`escape(item_id)`, e.g. an escape ofuda) leaves from anywhere, even mid-fight; damage taken stays and the abandoned fight gives nothing.
+**Getting out.** `leave_zone` only works standing on the entry `<`, the stairs `>` or the exit `X` (on desktop the key is `L`). An escape item (`escape(item_id)`, e.g. an escape ofuda) leaves from anywhere, even mid-fight; damage taken stays and the abandoned fight gives nothing.
 
 **Floors.** Find the stairs and `descend`. On the last floor the boss holds a room; beat it and the exit `X` appears. Items lie on some floors (`!`): walk over them to pick them up. A cleared zone can be re-entered for overstay floors, whose rewards decay by 5% per battle to nothing at 20.
 
-**When `explore` says no.** "A pack stands between you and unexplored ground" means a pack is blocking the only way on: fight it (`travel to=<letter>`) or `wait_turn` for it to move. "Nothing left to explore" means you've seen everything you can reach: take the stairs, or on the last floor go find the boss.
+**When `explore` says no.** "A pack is chasing you" means an alerted pack is in sight: walking on would let it reach you first (an ambush, −1 AP). Walk into it for first strike (`travel to=<letter>`), `wait_turn` for it to step next to you, or move away. "A pack stands between you and unexplored ground" means a pack is blocking the only way on: fight it (`travel to=<letter>`) or `wait_turn` for it to move. "Nothing left to explore" means you've seen everything you can reach: take the stairs, or on the last floor go find the boss.
 
 ## Combat System
 
