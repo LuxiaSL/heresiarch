@@ -6,7 +6,7 @@
   target: ALL_ENEMIES
   cooldown: 0
   is_innate: false
-  description: "Reveals enemy action weights for the next turn. Partial action (doesn't consume full turn)."
+  description: "Reveals each enemy's odds for its next action, shown while you choose next turn's moves. Uses your action."
   effects:
     - reveals_enemy_intents: true
 
